@@ -1,0 +1,18 @@
+# Cấu hình cho MySQL (bạn cùng nhóm nối DB sau chỉ cần chạy profile này)
+# 1. Tạo database:  CREATE DATABASE pawmart CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+# 2. Sửa username/password bên dưới hoặc đặt biến môi trường DB_USER / DB_PASSWORD
+spring:
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:pawmart}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Ho_Chi_Minh&allowPublicKeyRetrieval=true&useSSL=false
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  h2:
+    console:
+      enabled: false
