@@ -194,7 +194,36 @@ Xem đầy đủ danh sách endpoint trong [`docs/api.md`](docs/api.md).
 
 ---
 
-## 9. Ghi công
+## 9. Deploy lên web — Render (1 link duy nhất)
+
+Repo đã có sẵn `Dockerfile` (multi-stage: build React → nhúng vào jar Spring Boot) và `render.yaml`, nên chỉ cần:
+
+1. Vào <https://dashboard.render.com> → đăng nhập bằng GitHub.
+2. **New +** → **Blueprint** → chọn repo `pawmart` → **Apply** (Render đọc `render.yaml`).
+3. Chờ build (~5–10 phút), sau đó mở link dạng `https://pawmart-xxxx.onrender.com`.
+
+Kết quả: **một địa chỉ duy nhất** phục vụ cả giao diện lẫn `/api`, không cần CORS, không cần cấu hình gì thêm.
+
+Chạy thử bản production ở máy trước khi deploy:
+
+```powershell
+cd frontend
+npm run build
+robocopy .\dist ..\backend\src\main\resources\static /MIR
+cd ..\backend
+.\mvnw.cmd -DskipTests package
+java -jar target\pawmart-api-1.0.0.jar
+# mở http://localhost:8080 — vẫn là giao diện React nhưng chung cổng với API
+```
+
+Lưu ý của gói free Render:
+- Sau ~15 phút không có truy cập, service **ngủ**; lần mở đầu tiên chờ ~30–60 giây.
+- Ổ đĩa là tạm: mỗi lần deploy/khởi động lại, DB H2 về dữ liệu seed ban đầu (sản phẩm, blog, voucher vẫn đủ; đơn hàng tạo trong lúc demo có thể mất).
+- Muốn giữ dữ liệu lâu dài: dùng Render Postgres/MySQL hoặc VPS như mục 5.
+
+---
+
+## 10. Ghi công
 
 - Bố cục & phong cách tham khảo từ Paddy.vn; thương hiệu, hình ảnh và dữ liệu chỉ dùng cho mục đích học tập.
 - Font Asap (Google Fonts), icon Lucide.

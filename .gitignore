@@ -11,6 +11,9 @@ frontend/dist/
 frontend/tsconfig.tsbuildinfo
 frontend/.vite/
 
+# Bản build frontend copy vào backend khi đóng gói (Docker tự sinh)
+backend/src/main/resources/static/
+
 # IDE / OS
 .idea/
 .vscode/

@@ -53,7 +53,10 @@ public class SecurityConfig {
                                 "/api/posts/**", "/api/stores", "/api/vouchers/**",
                                 "/api/reviews/**", "/api/home/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                        // API còn lại (orders, account, auth/me...) yêu cầu đăng nhập
+                        .requestMatchers("/api/**").authenticated()
+                        // Mọi thứ khác là giao diện React + file tĩnh → công khai
+                        .anyRequest().permitAll())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> {
                             res.setStatus(401);

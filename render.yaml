@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: pawmart
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/home
+    autoDeploy: true
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70
+      - key: JAVA_VERSION
+        value: "21"
