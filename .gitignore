@@ -1,18 +1,6 @@
-# Backend
-backend/target/
-backend/data/
-backend/run.log
-backend/run.err
+# Build output (Maven / WAR)
+pawmart-jsp/target/
 *.class
-
-# Frontend
-frontend/node_modules/
-frontend/dist/
-frontend/tsconfig.tsbuildinfo
-frontend/.vite/
-
-# Bản build frontend copy vào backend khi đóng gói (Docker tự sinh)
-backend/src/main/resources/static/
 
 # IDE / OS
 .idea/
@@ -21,5 +9,5 @@ backend/src/main/resources/static/
 .DS_Store
 Thumbs.db
 
-# DB H2 sinh ra khi chay jar tu thu muc goc
-/data/
+# Database H2 sinh ra khi chạy (nằm ngoài repo, ở ~/pawmart-data)
+pawmart-data/
