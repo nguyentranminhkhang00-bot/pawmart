@@ -1,0 +1,2230 @@
+/* ============================================================
+   PawMart — stylesheet dùng chung cho toàn bộ JSP
+   Màu chính lấy theo thương hiệu: xanh #054CFF, vàng #FFD700
+   ============================================================ */
+
+:root {
+    --brand: #054CFF;
+    --brand-dark: #0040D6;
+    --brand-soft: #EAF0FF;
+    --gold: #FFD700;
+    --gold-dark: #F2C200;
+    --ink: #262B40;
+    --muted: #626784;
+    --line: #E7E9F2;
+    --surface: #F6F7FB;
+    --white: #FFFFFF;
+    --success: #12B76A;
+    --danger: #E5484D;
+    --radius: 14px;
+    --shadow: 0 4px 18px rgba(38, 43, 64, 0.08);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    /* Chặn trình duyệt điện thoại tự phóng to chữ, giữ bố cục đúng thiết kế */
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: "Asap", "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--white);
+    line-height: 1.5;
+    /* Lớp an toàn cuối cùng: không bao giờ tràn ngang ra ngoài trang.
+       Dùng "clip" thay vì "hidden" để không phá position: sticky của khung tổng tiền. */
+    overflow-x: clip;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+h1, h2, h3, h4 {
+    margin: 0 0 12px;
+    line-height: 1.25;
+}
+
+h1 {
+    font-size: 30px;
+}
+
+h2 {
+    font-size: 22px;
+}
+
+h3 {
+    font-size: 18px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    /* Màn hình càng hẹp thì lề hai bên càng nhỏ lại, tiết kiệm chỗ cho nội dung */
+    padding: 0 clamp(14px, 4vw, 20px);
+}
+
+/* Các ô trong lưới không được tự phình quá cột chứa khi chữ dài —
+   thiếu dòng này cột sẽ tràn ngang ở màn hình nhỏ */
+.product-grid > *,
+.category-grid > *,
+.trust-row > *,
+.stat-grid > *,
+.footer-grid > * {
+    min-width: 0;
+}
+
+.page {
+    padding-top: 28px;
+    padding-bottom: 56px;
+}
+
+/* ---------------- Header ---------------- */
+
+/* Cả cụm header (topbar + logo/tìm kiếm) nền xanh dương như web mẫu.
+   Thanh menu bên dưới (.main-nav) vẫn giữ nền trắng. */
+.site-header {
+    background: var(--brand);
+}
+
+.topbar {
+    background: var(--brand);
+    color: #DCE6FF;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, .25);
+}
+
+.topbar-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* min-height thay cho height cố định: màn hình hẹp chữ tự xuống dòng
+       thành 2 hàng mà không bị cắt mất (trước đây bị ẩn hẳn ở điện thoại) */
+    min-height: 34px;
+    padding: 6px 0;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.topbar a {
+    color: #fff;
+    margin-left: 14px;
+    opacity: .9;
+}
+
+.topbar a:hover {
+    opacity: 1;
+}
+
+.header-main {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff; /* chữ trắng trên nền xanh của header */
+    white-space: nowrap;
+}
+
+.logo-paw {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--brand);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 20px;
+}
+
+/* Vòng tròn logo trong header: nền trắng, biểu tượng xanh để nổi trên nền xanh.
+   (Ở footer nền tối vẫn giữ vòng tròn xanh như cũ) */
+.site-header .logo-paw {
+    background: #fff;
+    color: var(--brand);
+}
+
+.logo-text strong {
+    font-weight: 800;
+}
+
+.search {
+    flex: 1;
+    display: flex;
+    background: #fff; /* ô tìm kiếm trắng nổi trên nền xanh header */
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0; /* cho phép ô tìm kiếm co lại thay vì ép tràn ngang */
+    border: 0;
+    background: transparent;
+    padding: 11px 18px;
+    font-size: 14px;
+    outline: none;
+}
+
+.search button {
+    border: 0;
+    background: var(--brand);
+    color: #fff;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Nút (x) xoá từ khoá trong ô tìm kiếm — app.js hiện/ẩn theo nội dung ô */
+.search-clear {
+    background: transparent !important;
+    color: var(--muted) !important;
+    font-size: 20px !important;
+    padding: 0 10px !important;
+    line-height: 1;
+}
+
+.search-clear:hover {
+    color: var(--danger) !important;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+}
+
+.user-link {
+    font-weight: 600;
+}
+
+.role-badge {
+    background: var(--gold);
+    color: #4A3B00;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    margin-left: 4px;
+}
+
+.link-muted {
+    color: var(--muted);
+}
+
+.link-muted:hover {
+    color: var(--brand);
+}
+
+.cart-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 999px;
+}
+
+/* Link tài khoản/đăng nhập trên nền xanh header */
+.site-header .user-link {
+    color: #fff;
+}
+
+.site-header .link-muted {
+    color: #DCE6FF;
+}
+
+.site-header .link-muted:hover {
+    color: #fff;
+}
+
+.cart-count {
+    background: var(--brand);
+    color: #fff;
+    font-size: 12px;
+    min-width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+}
+
+.main-nav {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+}
+
+.nav-inner {
+    display: flex;
+    gap: 10px 26px;
+    /* Không cuộn ngang nữa: link dài tự xuống hàng (tràn ngang mới là thứ
+       khiến hộp mega menu ở dưới bị cắt mất), nên đổi sang flex-wrap */
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.nav-inner a {
+    color: var(--ink);
+}
+
+.nav-inner a:hover {
+    color: var(--brand);
+}
+
+/* Dòng chữ vàng bên phải thanh menu, giống web mẫu */
+.nav-promo {
+    margin-left: auto;
+    color: #9A7200;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------------- Mega menu (hộp danh mục xổ xuống) ---------------- */
+
+.nav-item {
+    /* Mốc neo của hộp mega menu: hộp xổ xuống ngay dưới chữ "Danh mục sản phẩm",
+       mép trái của hộp thẳng hàng với mép trái của chữ */
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.mega-menu {
+    position: absolute;
+    /* Hộp neo theo .nav-item: hiện ngay dưới chữ "Danh mục sản phẩm",
+       cách chữ 12px cho thoáng, mép trái hộp thẳng mép trái của chữ.
+       Chiều rộng giới hạn theo màn hình để không tràn mép phải ở máy nhỏ. */
+    left: 0;
+    top: calc(100% + 12px);
+    transform: translateY(8px);
+    width: min(860px, 85vw);
+    display: flex;
+    gap: 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 18px 40px rgba(16, 21, 43, .16);
+    padding: 22px;
+    text-align: left;
+    z-index: 60;
+    /* Mặc định ẩn hộp; hiện khi di chuột vào hoặc Tab tới (focus-within) */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .18s, transform .18s, visibility .18s;
+}
+
+/* Cầu nối vô hình lấp khoảng hở 12px giữa chữ và hộp:
+   không có nó, chuột đi xuống sẽ rời khỏi vùng hover và hộp tự đóng */
+.mega-menu::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    height: 12px;
+}
+
+.has-mega:hover .mega-menu,
+.has-mega:focus-within .mega-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.mega-columns {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    min-width: 0;
+}
+
+.mega-col h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 10px;
+}
+
+.mega-col a {
+    display: block;
+    padding: 4px 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.mega-col a:hover {
+    color: var(--brand);
+}
+
+.mega-col a.mega-all {
+    color: var(--brand);
+    font-weight: 700;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+/* Ô khuyến mãi vàng bên phải, giống banner dọc ở web mẫu */
+.mega-promo {
+    flex: 0 0 210px;
+    width: 210px;
+    background: linear-gradient(160deg, #FFD700, #FFBE0B);
+    border-radius: 14px;
+    padding: 18px;
+    color: var(--brand);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mega-promo-tag {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mega-promo-title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.mega-promo-dog {
+    font-size: 64px;
+    line-height: 1;
+}
+
+.mega-promo .btn {
+    align-self: flex-start;
+    background: var(--brand);
+    color: #fff;
+    border: 0;
+}
+
+/* ---------------- Thương hiệu nổi bật (trang chủ) ---------------- */
+
+.brand-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.brand-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 12px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 17px;
+    background: #fff;
+    transition: .15s;
+    overflow-wrap: anywhere;
+}
+
+.brand-card:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    box-shadow: var(--shadow);
+}
+
+/* Các dòng thông tin phụ trên thẻ sản phẩm (giống web mẫu) */
+.product-meta {
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.product-meta .star {
+    color: var(--gold-dark);
+}
+
+.product-meta b {
+    color: var(--ink);
+}
+
+.product-offer {
+    margin: 8px 0 0;
+    font-size: 12px;
+}
+
+.product-offer b {
+    color: var(--danger);
+}
+
+.product-ship {
+    margin: 6px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--success);
+}
+
+/* ---------------- Mã giảm giá (voucher) ---------------- */
+
+.voucher-grid {
+    display: grid;
+    /* Tự chia cột vừa chiều ngang, không cần media query riêng cho từng cỡ */
+    grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+    gap: 14px;
+}
+
+.voucher-card {
+    border: 2px dashed var(--brand);
+    border-radius: var(--radius);
+    background: var(--brand-soft);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.voucher-code {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    color: var(--brand);
+    overflow-wrap: anywhere;
+}
+
+.voucher-card p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.voucher-expiry {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* Nút sao chép đổi màu xanh lá một lúc sau khi chép xong (app.js lo) */
+.copy-btn.copied {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+}
+
+/* Riêng nút trong thẻ voucher: nền xanh dương trùng màu mã giảm giá */
+.voucher-card .copy-btn {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.voucher-card .copy-btn:hover {
+    background: var(--brand-dark);
+    border-color: var(--brand-dark);
+    color: #fff;
+}
+
+.voucher-card .copy-btn.copied {
+    background: var(--brand);
+    border-color: var(--brand);
+}
+
+/* ---------------- Thanh toán & chuyển khoản ---------------- */
+
+.radio-hint {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 2px;
+}
+
+/* Ô nhập mã / nhập điểm nằm trong khung tổng tiền */
+.summary label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 12px 0;
+}
+
+.discount-row strong {
+    color: var(--success);
+}
+
+.bank-box {
+    background: #F4FBF7;
+    border-color: #B7EACD;
+}
+
+/* Nút chat Zalo nổi góc phải dưới (footer.jsp) */
+.zalo-float {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 80;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #0068FF;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 8px 20px rgba(0, 104, 255, .35);
+    transition: .15s;
+}
+
+.zalo-float:hover {
+    transform: scale(1.06);
+    color: #fff;
+}
+
+/* ---------------- Alert ---------------- */
+
+.alert {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+
+.alert-success {
+    background: #E9F9F1;
+    color: #05603A;
+    border: 1px solid #B7EACD;
+}
+
+.alert-error {
+    background: #FFF0F0;
+    color: #A8071A;
+    border: 1px solid #FFC9C9;
+}
+
+/* ---------------- Buttons ---------------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .15s;
+    font-family: inherit;
+}
+
+.btn-primary {
+    background: var(--brand);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--brand-dark);
+}
+
+.btn-gold {
+    background: var(--gold);
+    color: #3D3200;
+}
+
+.btn-gold:hover {
+    background: var(--gold-dark);
+}
+
+.btn-outline {
+    background: transparent;
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+.btn-outline:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.btn-outline-light {
+    background: transparent;
+    border-color: rgba(255, 255, 255, .5);
+    color: #fff;
+}
+
+.btn-add {
+    width: 100%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    border: 0;
+    padding: 9px 12px;
+    margin-top: 10px;
+}
+
+.btn-add:hover {
+    background: var(--brand);
+    color: #fff;
+}
+
+.btn-add:disabled {
+    background: var(--surface);
+    color: #A5A9BB;
+    cursor: not-allowed;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.btn-lg {
+    padding: 13px 24px;
+    font-size: 15px;
+}
+
+.btn-sm {
+    padding: 6px 10px;
+    font-size: 13px;
+}
+
+.link-brand {
+    color: var(--brand);
+    font-weight: 600;
+}
+
+.link-danger {
+    background: none;
+    border: 0;
+    color: var(--danger);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* ---------------- Hero ---------------- */
+
+.hero {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    background: linear-gradient(120deg, #054CFF 0%, #2E6BFF 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 44px 48px;
+    overflow: hidden;
+}
+
+/* Khối chữ được co lại khi chật, cụm icon không bị ép đè lên chữ */
+.hero-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.hero-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .5px;
+}
+
+.hero h1 {
+    /* Chữ to nhỏ linh hoạt theo chiều rộng màn hình thay vì một cỡ cố định */
+    font-size: clamp(28px, 5vw, 38px);
+    margin: 14px 0 10px;
+}
+
+.hero h1 span {
+    color: var(--gold);
+}
+
+.hero p {
+    margin: 0 0 22px;
+    max-width: 440px;
+    color: #DCE6FF;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.hero-art {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto; /* icon giữ kích thước riêng, không bị bóp vào chữ */
+    flex-wrap: wrap; /* hẹp thì icon tự xuống hàng, không ẩn đi và không tràn */
+    gap: 12px;
+    font-size: 74px;
+    line-height: 1;
+}
+
+.hero-art span:nth-child(2) {
+    font-size: 92px;
+}
+
+/* ---------------- Trust row ---------------- */
+
+.trust-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.trust-row div {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 13px;
+}
+
+.trust-row span {
+    color: var(--muted);
+}
+
+/* ---------------- Sections ---------------- */
+
+.section {
+    margin-top: 40px;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap; /* tiêu đề dài + link "Xem tất cả" tự xuống dòng khi hẹp */
+    gap: 6px 16px;
+    margin-bottom: 16px;
+}
+
+.section-head a {
+    color: var(--brand);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+}
+
+.category-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .15s;
+}
+
+.category-card:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+    box-shadow: var(--shadow);
+}
+
+.category-icon {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+/* ---------------- Product card ---------------- */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.product-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    transition: .15s;
+}
+
+.product-card:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+}
+
+.product-thumb {
+    position: relative;
+    display: block;
+    background: var(--surface);
+    aspect-ratio: 1 / 1;
+}
+
+.product-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.badge-sale {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: var(--danger);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 8px;
+}
+
+.badge-out {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 8px;
+}
+
+.product-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.product-brand {
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.product-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin: 6px 0 10px;
+    flex: 1;
+    /* Tên sản phẩm dài hiện đủ số dòng cần thiết, không cắt bớt chữ */
+    overflow-wrap: break-word;
+}
+
+.price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.price {
+    color: var(--brand);
+    font-weight: 800;
+    font-size: 17px;
+}
+
+.price-lg {
+    font-size: clamp(22px, 5vw, 28px);
+}
+
+.price-old {
+    color: #9AA0B7;
+    text-decoration: line-through;
+    font-size: 13px;
+}
+
+/* ---------------- Club banner ---------------- */
+
+.club-banner {
+    margin-top: 44px;
+    background: var(--surface);
+    border: 1px dashed var(--brand);
+    border-radius: 18px;
+    padding: 26px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.club-banner p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* ---------------- Page head / breadcrumb / filters ---------------- */
+
+.breadcrumb {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.breadcrumb a {
+    color: var(--muted);
+}
+
+.breadcrumb a:hover {
+    color: var(--brand);
+}
+
+.page-head {
+    margin-bottom: 18px;
+}
+
+.page-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.page-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.filter-bar {
+    display: flex;
+    align-items: end;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 22px;
+}
+
+.filter-bar label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.filter-bar > input[type="text"] {
+    /* Không ép rộng quá màn hình: nhỏ hơn 240px thì lấy 100% khung chứa */
+    min-width: min(240px, 100%);
+    flex: 1 1 200px;
+}
+
+input, select, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    max-width: 100%;
+    min-width: 0;
+    color: var(--ink);
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    outline: none;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: var(--brand);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap; /* nhiều số trang thì tự xuống hàng, không tràn ngang */
+    gap: 6px;
+    margin-top: 28px;
+}
+
+.pagination a {
+    min-width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.pagination a.active,
+.pagination a:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    color: var(--muted);
+}
+
+.empty-state p {
+    font-size: 16px;
+}
+
+/* ---------------- Product detail ---------------- */
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+}
+
+.detail-image {
+    background: var(--surface);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line);
+}
+
+.detail-image img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.detail-info h1 {
+    margin-top: 6px;
+}
+
+.detail-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 14px 0;
+}
+
+.stock {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.detail-buy {
+    display: flex;
+    align-items: end;
+    gap: 14px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+}
+
+.detail-buy label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.detail-buy input {
+    width: 90px;
+}
+
+.policy-list {
+    list-style: none;
+    padding: 16px;
+    margin: 18px 0 0;
+    background: var(--surface);
+    border-radius: var(--radius);
+    font-size: 14px;
+    display: grid;
+    gap: 8px;
+}
+
+.description {
+    color: #4A4F66;
+    white-space: pre-line;
+    max-width: 820px;
+}
+
+/* ---------------- Cart ---------------- */
+
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+    margin-top: 20px;
+}
+
+.cart-items {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.cart-row {
+    display: grid;
+    grid-template-columns: 84px 1fr auto auto auto;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.cart-row img {
+    width: 84px;
+    height: 84px;
+    object-fit: cover;
+    border-radius: 10px;
+    background: var(--surface);
+}
+
+.cart-row-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.cart-unit {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.cart-qty {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.cart-qty input {
+    width: 64px;
+}
+
+.cart-line-total {
+    font-weight: 700;
+    color: var(--brand);
+    min-width: 90px;
+    text-align: right;
+}
+
+.cart-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--surface);
+}
+
+.summary {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    background: #fff;
+    position: sticky;
+    top: 20px;
+}
+
+.summary-row,
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    padding: 7px 0;
+}
+
+.summary-item {
+    border-bottom: 1px dashed var(--line);
+    color: var(--muted);
+}
+
+.summary-item strong {
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    margin-top: 10px;
+    padding-top: 14px;
+    font-size: 16px;
+    margin-bottom: 16px;
+}
+
+.summary-total strong {
+    color: var(--brand);
+    font-size: 20px;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.center {
+    text-align: center;
+    display: block;
+}
+
+/* ---------------- Checkout ---------------- */
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+    margin-top: 20px;
+}
+
+.checkout-form {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.checkout-form h3 {
+    margin: 6px 0 0;
+}
+
+.checkout-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.checkout-form label.radio {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    font-weight: 400;
+}
+
+/* ---------------- Order ---------------- */
+
+.success-box {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+    background: #E9F9F1;
+    border: 1px solid #B7EACD;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+}
+
+.success-icon {
+    font-size: 34px;
+}
+
+.success-box h2 {
+    margin: 0 0 4px;
+}
+
+.success-box p {
+    margin: 0;
+    color: #05603A;
+}
+
+.order-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    background: #fff;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.order-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.order-item:last-child {
+    border-bottom: 0;
+}
+
+.order-item img {
+    width: 54px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 9px;
+    background: var(--surface);
+}
+
+.order-item-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.order-item-info span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.status-pill {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.status-PENDING { background: #FFF6E0; color: #8A6100; }
+.status-CONFIRMED { background: #EAF0FF; color: var(--brand); }
+.status-SHIPPING { background: #E8F4FF; color: #0B6BCB; }
+.status-COMPLETED { background: #E9F9F1; color: #067647; }
+.status-CANCELLED { background: #FFF0F0; color: #B42318; }
+
+/* ---------------- Account ---------------- */
+
+.account-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-top: 18px;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.stack label,
+.form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.member-card {
+    background: linear-gradient(150deg, #0B4EFF, #3E77FF);
+    color: #fff;
+    border: 0;
+}
+
+.member-card .hint {
+    color: #DCE6FF;
+}
+
+.points {
+    font-size: clamp(32px, 8vw, 42px);
+    font-weight: 800;
+    margin: 6px 0;
+    color: var(--gold);
+}
+
+.points span {
+    font-size: 16px;
+    color: #DCE6FF;
+    font-weight: 600;
+}
+
+/* ---------------- Tables ---------------- */
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.table th,
+.table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+    overflow-wrap: break-word;
+}
+
+.table th {
+    background: var(--surface);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--muted);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background: #FAFBFF;
+}
+
+.table-sm th,
+.table-sm td {
+    padding: 9px 8px;
+    font-size: 13px;
+}
+
+.cell-product {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.cell-product img {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--surface);
+}
+
+.cell-product div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cell-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.cell-actions form {
+    margin: 0;
+}
+
+/* ---------------- Auth ---------------- */
+
+.auth-box {
+    width: 100%;
+    max-width: 430px;
+    margin: 20px auto;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+}
+
+.auth-box h1 {
+    margin-bottom: 4px;
+}
+
+/* ---------------- Admin ---------------- */
+
+.admin-nav {
+    display: flex;
+    gap: 8px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.admin-nav a {
+    padding: 9px 16px;
+    border-radius: 10px;
+    background: var(--surface);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.admin-nav a:hover {
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.admin-nav .admin-back {
+    margin-left: auto;
+    background: transparent;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.stat-card span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.stat-card strong {
+    font-size: clamp(20px, 3vw, 24px);
+    color: var(--brand);
+    overflow-wrap: anywhere; /* số doanh thu dài tự xuống dòng, không tràn khỏi thẻ */
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.status-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.status-list div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.filter-tabs a {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.filter-tabs a.active,
+.filter-tabs a:hover {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.form-grid .full {
+    grid-column: 1 / -1;
+}
+
+.checkbox {
+    flex-direction: row !important;
+    align-items: center;
+    gap: 8px !important;
+    font-weight: 400 !important;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.status-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.status-form select {
+    padding: 6px 8px;
+    font-size: 13px;
+}
+
+/* ---------------- Footer ---------------- */
+
+.site-footer {
+    background: #10152B;
+    color: #C9CEE3;
+    margin-top: 60px;
+    padding-top: 40px;
+    font-size: 14px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+    gap: 24px;
+    padding-bottom: 30px;
+}
+
+.footer-grid h4 {
+    color: #fff;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.footer-grid a {
+    display: block;
+    color: #C9CEE3;
+    padding: 3px 0;
+}
+
+.footer-grid a:hover {
+    color: var(--gold);
+}
+
+.footer-text {
+    color: #9AA0BF;
+    line-height: 1.7;
+    margin: 10px 0 0;
+}
+
+.logo-small {
+    color: #fff;
+    font-size: 20px;
+}
+
+.logo-small .logo-paw {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    padding: 16px 0;
+    font-size: 13px;
+    color: #8A90AD;
+}
+
+/* ---------------- Error pages ---------------- */
+
+.error-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--surface);
+}
+
+.error-box {
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    /* Khung trang lỗi không bao giờ rộng quá màn hình điện thoại nhỏ nhất */
+    width: min(560px, calc(100vw - 32px));
+    padding: clamp(28px, 6vw, 48px) clamp(20px, 6vw, 56px);
+    box-shadow: var(--shadow);
+}
+
+.error-code {
+    font-size: clamp(44px, 14vw, 68px);
+    font-weight: 800;
+    color: var(--brand);
+    margin: 0;
+    line-height: 1;
+}
+
+/* ---------------- Responsive ----------------
+   Nguyên tắc: ở BẤT KỲ độ phân giải nào cũng không mất thông tin.
+   - Màn hình hẹp: khối 2 cột xếp chồng thành 1 cột, chữ tự xuống dòng.
+   - Không dùng display: none để ẩn nội dung (bản cũ từng ẩn icon hero
+     và dòng chữ topbar ở điện thoại — đã bỏ).
+   - Bảng quá rộng: cuộn ngang TRONG khung bảng, trang không tràn ngang.
+   - Chú ý thứ tự: màn hình càng hẹp khai báo càng ở dưới thì càng thắng.
+   -------------------------------------------------- */
+
+/* Màn hình rất rộng: chỉ nới khung chứa thêm một chút cho đỡ trống hai bên */
+@media (min-width: 1600px) {
+    .container { max-width: 1320px; }
+}
+
+@media (max-width: 1100px) {
+    .hero { padding: 36px 32px; }
+    /* Màn hình trung gian: thu nhỏ icon hero để không chen lấn dòng mô tả */
+    .hero-art { font-size: 56px; }
+    .hero-art span:nth-child(2) { font-size: 68px; }
+}
+
+@media (max-width: 1024px) {
+    .product-grid { grid-template-columns: repeat(3, 1fr); }
+    .category-grid { grid-template-columns: repeat(3, 1fr); }
+    .brand-grid { grid-template-columns: repeat(3, 1fr); }
+    .trust-row { grid-template-columns: repeat(2, 1fr); }
+    .cart-layout,
+    .checkout-layout,
+    .order-layout { grid-template-columns: 1fr; }
+    .summary { position: static; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    /* Bảng tự cuộn ngang trong khung của nó thay vì đẩy trang tràn ra ngoài */
+    .table { display: block; overflow-x: auto; }
+}
+
+/* Tablet: các bố cục 2 cột bắt đầu xếp chồng để không bị chật */
+@media (max-width: 900px) {
+    .detail-grid { grid-template-columns: 1fr; }
+    .account-grid { grid-template-columns: 1fr; }
+    .admin-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .hero { flex-direction: column; align-items: flex-start; }
+    /* Hộp mega menu thu hẹp dần, ô vàng nhỏ lại theo */
+    .mega-menu { width: min(600px, 82vw); }
+    .mega-promo { flex-basis: 170px; width: 170px; }
+}
+
+@media (max-width: 760px) {
+    .header-main { flex-wrap: wrap; gap: 14px; }
+    .search { order: 3; width: 100%; flex-basis: 100%; }
+    .header-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    /* Chữ trong ô tìm kiếm 16px để iPhone không tự phóng to khi chạm vào ô */
+    .search input { font-size: 16px; }
+    .hero { padding: 28px 22px; }
+    /* Icon trang trí thu nhỏ lại nhưng vẫn hiện, xuống hàng dưới chữ */
+    .hero-art { font-size: 52px; }
+    .hero-art span:nth-child(2) { font-size: 64px; }
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .category-grid { grid-template-columns: repeat(2, 1fr); }
+    .brand-grid { grid-template-columns: repeat(2, 1fr); }
+    /* Điện thoại: thanh menu cho phép xuống hàng, hộp mega menu neo theo
+       cả thanh menu (position tính từ .main-nav) và dàn dọc trong hộp */
+    .main-nav { position: relative; }
+    .nav-promo { margin-left: 0; flex-basis: 100%; }
+    .has-mega { position: static; }
+    .mega-menu {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        transform: none;
+        flex-direction: column;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    .has-mega:hover .mega-menu,
+    .has-mega:focus-within .mega-menu { transform: none; }
+    .mega-columns { grid-template-columns: 1fr 1fr; }
+    .mega-promo { width: auto; flex: none; }
+    .cart-row { grid-template-columns: 64px 1fr; }
+    .cart-row img { width: 64px; height: 64px; }
+    .cart-qty, .cart-line-total, .cart-row form { grid-column: 2; justify-self: start; }
+    .cart-line-total { text-align: left; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .club-banner { flex-direction: column; align-items: flex-start; }
+}
+
+/* Điện thoại nhỏ */
+@media (max-width: 520px) {
+    .topbar-inner { font-size: 12px; }
+    .logo { font-size: 22px; }
+    .logo-paw { width: 34px; height: 34px; font-size: 16px; }
+    .header-actions { font-size: 13px; gap: 10px; }
+    .cart-link { padding: 7px 10px; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .mega-columns { grid-template-columns: 1fr; }
+    .auth-box { padding: 22px 18px; }
+    .checkout-form,
+    .card { padding: 16px; }
+    .cart-actions { flex-wrap: wrap; gap: 10px; }
+    .summary-item strong { white-space: normal; }
+    .form-actions { flex-wrap: wrap; }
+    .admin-nav .admin-back { margin-left: 0; }
+    /* Nút bấm to bằng ngón tay dễ chạm trên điện thoại */
+    .btn { min-height: 44px; }
+    .btn-sm { min-height: 36px; }
+    .pagination a { min-width: 40px; height: 40px; }
+    .success-box { align-items: flex-start; }
+}
+
+/* Điện thoại rất hẹp (kể cả máy gập): mỗi hàng 1 thẻ cho thoáng, đọc đủ chữ */
+@media (max-width: 400px) {
+    .product-grid { grid-template-columns: 1fr; }
+    .trust-row { grid-template-columns: 1fr; }
+    .detail-buy { flex-direction: column; align-items: stretch; }
+    .detail-buy label { width: 100%; }
+    .detail-buy input,
+    .detail-buy .btn { width: 100%; }
+    .cart-row { grid-template-columns: 56px 1fr; padding: 12px; }
+    .cart-row img { width: 56px; height: 56px; }
+    .success-box { flex-direction: column; }
+    .hero-actions .btn { flex: 1 1 100%; }
+    .club-banner .btn { width: 100%; }
+    .filter-bar > input[type="text"] { flex-basis: 100%; }
+    .page { padding-top: 20px; padding-bottom: 40px; }
+}
+
+/* ============================================================
+   Bổ sung cho các tính năng port từ DACS2:
+   sổ địa chỉ, ghi chú đơn, thanh toán, audit sản phẩm, dashboard
+   ============================================================ */
+
+/* Trạng thái thanh toán PAID */
+.status-PAID { background: #E9F9F1; color: #067647; }
+
+.text-success { color: var(--success); }
+.text-danger { color: var(--danger); }
+.section-gap { margin-top: 18px; }
+
+.voucher-name {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.member-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.member-card .btn-outline {
+    border-color: rgba(255, 255, 255, .55);
+    color: #fff;
+}
+
+.member-card .btn-outline:hover {
+    background: rgba(255, 255, 255, .14);
+    border-color: #fff;
+    color: #fff;
+}
+
+/* ---------------- Sổ địa chỉ ---------------- */
+
+.address-layout {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 18px;
+    align-items: start;
+}
+
+.address-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.address-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px;
+    background: #FBFCFE;
+}
+
+.address-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.address-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.address-text {
+    margin: 8px 0 10px;
+    font-size: 14px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.address-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.address-actions form {
+    margin: 0;
+}
+
+/* Chọn địa chỉ trong checkout */
+.address-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.checkout-form label.address-option,
+label.address-option {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 400;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #FBFCFE;
+    cursor: pointer;
+}
+
+.checkout-form label.address-option:hover,
+label.address-option:hover {
+    border-color: var(--brand);
+}
+
+label.address-option input[type="radio"] {
+    margin-top: 3px;
+    flex: 0 0 auto;
+}
+
+label.address-option > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+label.address-option .radio-hint {
+    display: block;
+    margin-top: 2px;
+}
+
+.form-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.new-address-box {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: opacity .15s;
+}
+
+.new-address-box.is-disabled {
+    opacity: .55;
+}
+
+.checkout-form label.check-line {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    font-size: 13px;
+}
+
+/* ---------------- Ghi chú nội bộ đơn hàng ---------------- */
+
+.note-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.note-item {
+    border-left: 3px solid var(--brand);
+    background: #F7F9FF;
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+}
+
+.note-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.note-content {
+    margin: 0;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.note-form {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+}
+
+.payment-info p {
+    margin: 6px 0;
+}
+
+/* ---------------- Quản trị: bảng, biểu mẫu, dashboard ---------------- */
+
+.page-head .head-actions,
+.head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.year-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.year-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.year-form input {
+    width: 110px;
+    max-width: 100%;
+}
+
+.revenue-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.revenue-grid .card {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+.table-wrap {
+    max-height: 320px;
+    overflow: auto;
+    border-radius: var(--radius);
+}
+
+.table-wrap .table {
+    border: 0;
+}
+
+.row-deleted {
+    background: #FFF7F7;
+}
+
+.row-deleted td {
+    opacity: .82;
+}
+
+.row-highlight {
+    background: var(--brand-soft);
+}
+
+.delete-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    max-width: 100%;
+}
+
+.delete-form input[type="text"] {
+    width: 130px;
+    max-width: 100%;
+    padding: 5px 8px;
+    font-size: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-family: inherit;
+}
+
+@media (max-width: 1024px) {
+    .revenue-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+    .address-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+    .year-form { width: 100%; }
+    .year-form label { flex: 1 1 140px; }
+    .year-form input { width: 100%; }
+    .head-actions { width: 100%; }
+    .head-actions .btn { flex: 1 1 auto; }
+    .delete-form { width: 100%; }
+    .delete-form input[type="text"] { flex: 1 1 120px; width: auto; }
+}

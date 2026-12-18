@@ -5,7 +5,11 @@ Frontend là **HTML + CSS + JavaScript cơ bản** (JSP chỉ là cách viết H
 từ server, trình duyệt vẫn nhận HTML thuần). **Không dùng React, không dùng TypeScript,
 không dùng Spring Boot / JPA.**
 
-Toàn bộ code nằm trong thư mục [`pawmart-jsp/`](pawmart-jsp/).
+Toàn bộ code nằm trong thư mục [`pawmart-jsp/`](pawmart-jsp/), tách riêng 2 phần:
+- **`backend/`** — mã Java (model, DAO, servlet, filter, util) + SQL + cấu hình DB.
+- **`frontend/`** — JSP (giao diện), CSS, JavaScript, ảnh và `WEB-INF/web.xml`.
+
+Maven vẫn đóng gói cả hai thành một file `pawmart.war` để deploy lên Tomcat 9 (cấu hình trong `pom.xml`).
 
 ---
 
@@ -23,7 +27,7 @@ Copy-Item .\target\pawmart.war "C:\đường\dẫn\tomcat\webapps\"
 
 Lần chạy đầu tiên ứng dụng **tự tạo bảng và nạp dữ liệu mẫu** (H2 file, không cần cài
 database). Muốn dùng MySQL thật chỉ cần sửa 4 dòng trong
-[`pawmart-jsp/src/main/resources/db.properties`](pawmart-jsp/src/main/resources/db.properties).
+[`pawmart-jsp/backend/src/main/resources/db.properties`](pawmart-jsp/backend/src/main/resources/db.properties).
 
 Chi tiết từng bước: xem [`pawmart-jsp/README.md`](pawmart-jsp/README.md).
 
@@ -38,11 +42,12 @@ Chi tiết từng bước: xem [`pawmart-jsp/README.md`](pawmart-jsp/README.md).
 
 | Phần | File | Ghi chú |
 |---|---|---|
-| Giao diện (HTML) | `pawmart-jsp/src/main/webapp/WEB-INF/views/*.jsp` | 19 file JSP, viết như HTML thường, chỉ thêm vài thẻ JSTL để lặp dữ liệu |
-| Giao diện (CSS) | `pawmart-jsp/src/main/webapp/assets/style.css` | CSS thuần, không Tailwind, không preprocessor |
-| Xử lý web | `pawmart-jsp/src/main/java/vn/pawmart/servlet/` | Servlet nhận request, gọi DAO, đưa dữ liệu sang JSP |
-| Database | `pawmart-jsp/src/main/java/vn/pawmart/dao/` | JDBC thuần + `PreparedStatement` |
-| Cấu hình DB | `pawmart-jsp/src/main/resources/db.properties` | mặc định H2, có sẵn cấu hình MySQL để đổi |
+| Giao diện (HTML/JSP) | `pawmart-jsp/frontend/WEB-INF/views/*.jsp` | 24 file JSP, viết như HTML thường, chỉ thêm vài thẻ JSTL để lặp dữ liệu |
+| Giao diện (CSS) | `pawmart-jsp/frontend/assets/style.css` | CSS thuần, không Tailwind, không preprocessor |
+| Giao diện (JS) | `pawmart-jsp/frontend/assets/app.js` | JavaScript thuần (menu, sao chép mã, nút xoá tìm kiếm) |
+| Xử lý web (backend) | `pawmart-jsp/backend/src/main/java/vn/pawmart/servlet/` | Servlet nhận request, gọi DAO, đưa dữ liệu sang JSP |
+| Database (backend) | `pawmart-jsp/backend/src/main/java/vn/pawmart/dao/` | JDBC thuần + `PreparedStatement` |
+| SQL & cấu hình (backend) | `pawmart-jsp/backend/src/main/resources/` | `schema.sql`, `seed.sql`, `db.properties` (mặc định H2, có sẵn MySQL) |
 
 > **Đọc code từ đâu?** Bắt đầu ở
 > [`pawmart-jsp/HUONG-DAN-CODE.md`](pawmart-jsp/HUONG-DAN-CODE.md) — file này giải thích
@@ -52,6 +57,11 @@ Chi tiết từng bước: xem [`pawmart-jsp/README.md`](pawmart-jsp/README.md).
 
 - **Khách hàng:** trang chủ, danh sách sản phẩm (tìm kiếm, lọc danh mục/chó-mèo, sắp xếp,
   phân trang), chi tiết sản phẩm, giỏ hàng, đặt hàng COD/chuyển khoản, đăng ký/đăng nhập,
-  tài khoản + điểm tích luỹ + lịch sử đơn hàng.
-- **Quản trị:** dashboard doanh thu, thêm/sửa/ngừng bán sản phẩm, lọc đơn hàng và đổi
-  trạng thái đơn (Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn thành / Đã huỷ).
+  tài khoản + điểm tích luỹ + lịch sử đơn hàng, **sổ địa chỉ giao hàng**, **tự huỷ đơn
+  PENDING**, **lịch sử thanh toán** (`/payments`), voucher nâng cao (PERCENT/FIXED, thời hạn,
+  giới hạn lượt dùng/khách, giảm tối đa).
+- **Quản trị:** dashboard doanh thu (chỉ đơn COMPLETED) theo ngày/tháng/năm + thống kê sản phẩm,
+  thêm/sửa/ngừng bán + **xoá mềm/khôi phục + lịch sử xoá sản phẩm**, lọc đơn hàng và đổi
+  trạng thái theo **ma trận hợp lệ** (PENDING → CONFIRMED/CANCELLED → SHIPPING → COMPLETED),
+  **ghi chú nội bộ theo đơn**, **quản lý & xác nhận thanh toán chuyển khoản**, quản lý voucher
+  đầy đủ trường.

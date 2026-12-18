@@ -6,7 +6,11 @@
 Mục đích: có một bản code **sinh viên năm 2 đọc hiểu được**, đồng thời vẫn giữ đủ chức năng
 của một đồ án hoàn chỉnh (khách hàng + quản trị + giỏ hàng + đặt hàng + database).
 
-> Bản Spring Boot + React vẫn nằm ở thư mục gốc của repo, không bị ảnh hưởng.
+Dự án đã **tách rõ backend và frontend** ngay trong thư mục `pawmart-jsp/`:
+- `backend/` — toàn bộ mã Java (model, DAO, servlet, filter, listener, util) + tài nguyên SQL/cấu hình DB.
+- `frontend/` — toàn bộ JSP (giao diện), CSS, JavaScript, ảnh và `WEB-INF/web.xml`.
+
+`pom.xml` ở gốc `pawmart-jsp/` đóng gói cả hai thành một file `pawmart.war` để deploy lên Tomcat 9.
 
 ---
 
@@ -98,24 +102,42 @@ Hoặc bấm **Đăng ký** để tạo tài khoản mới (mật khẩu tối t
 - Đặt hàng: nhập người nhận, chọn COD hoặc chuyển khoản (trang chi tiết đơn hiện
   số tài khoản + nút sao chép nội dung), nhập **mã giảm giá** và **dùng điểm**
   (1 điểm = 1.000đ) để trừ tiền thật, kiểm tra tồn kho, sinh mã đơn
-- Mã giảm giá: mục ở trang chủ + trang `/vouchers` xem tất cả mã còn hạn, bấm sao chép mã
+- Mã giảm giá: mục ở trang chủ + trang `/vouchers` xem tất cả mã còn hạn, bấm sao chép mã.
+  Hỗ trợ 2 loại: **PERCENT** (giảm theo %) và **FIXED** (giảm số tiền cố định), có đơn tối thiểu,
+  ngày bắt đầu/kết thúc, mức giảm tối đa, tổng lượt dùng và số lượt tối đa mỗi khách
+- **Sổ địa chỉ giao hàng** (`/account`): lưu nhiều địa chỉ, đặt mặc định, xoá; khi thanh toán chọn
+  địa chỉ đã lưu hoặc nhập địa chỉ mới (có thể tích lưu vào sổ)
+- Thanh toán: chọn **COD** hoặc **chuyển khoản ngân hàng**; đơn chuyển khoản hiện thông tin
+  tài khoản + nút sao chép, chờ shop xác nhận thủ công
 - Tìm kiếm có gợi ý tên sản phẩm (datalist) và nút × xoá từ khoá
 - Đăng ký / đăng nhập / đăng xuất
-- Tài khoản: sửa họ tên & số điện thoại, xem điểm tích luỹ, danh sách đơn hàng
-- Xem chi tiết đơn hàng (chỉ chủ đơn hoặc admin)
+- Tài khoản: sửa họ tên & số điện thoại, xem điểm tích luỹ, danh sách đơn hàng, **tự huỷ đơn khi
+  đơn còn "Chờ xác nhận" (PENDING)** — hoàn lại kho và điểm đã dùng
+- **Lịch sử thanh toán** (`/payments`): xem từng giao dịch theo đơn, trạng thái và người xác nhận
+- Xem chi tiết đơn hàng (chỉ chủ đơn hoặc admin): trạng thái đơn, trạng thái thanh toán
 
 **Quản trị (`/admin`)**
-- Dashboard: doanh thu, số đơn, số sản phẩm, số khách, đếm đơn theo trạng thái
-- Mã giảm giá: xem tất cả mã đã tạo, thêm mã mới, bật/tắt mã
-- Sản phẩm: danh sách + tìm kiếm, thêm, sửa, ngừng bán / mở bán (xoá mềm)
-- Đơn hàng: lọc theo trạng thái, cập nhật trạng thái
-  (Chờ xác nhận → Đã xác nhận → Đang giao → Hoàn thành / Đã huỷ)
+- Dashboard: doanh thu (chỉ tính đơn **COMPLETED**), số đơn, số sản phẩm, số khách, đếm đơn theo
+  trạng thái; doanh thu theo **ngày / tháng / năm** (chọn năm) và thống kê sản phẩm + top bán chạy
+- Mã giảm giá: xem tất cả mã, thêm/sửa đầy đủ trường, bật/tắt; validate (PERCENT ≤ 100,
+  giá trị > 0, ngày bắt đầu ≤ ngày kết thúc, mã không trùng...)
+- Sản phẩm: danh sách + tìm kiếm, thêm, sửa, ngừng bán / mở bán, **xoá mềm (có lý do) + khôi phục**
+  và trang **lịch sử xoá sản phẩm** (`/admin/product-audit`) ghi ai xoá, lúc nào
+- Đơn hàng: lọc theo trạng thái, cập nhật trạng thái theo **ma trận**:
+  PENDING → CONFIRMED hoặc CANCELLED; CONFIRMED → SHIPPING; SHIPPING → COMPLETED;
+  COMPLETED / CANCELLED là trạng thái kết thúc. Huỷ đơn sẽ hoàn kho + hoàn điểm
+- **Ghi chú nội bộ** cho từng đơn (chỉ admin thấy): chỉ thêm mới, lưu tác giả + thời gian,
+  không sửa/xoá
+- **Quản lý thanh toán** (`/admin/payments`): xem mọi giao dịch, xác nhận thủ công giao dịch
+  chuyển khoản đang PENDING → PAID (chỉ BANK_TRANSFER + PENDING; ghi người xác nhận + thời điểm)
 
 **Kỹ thuật**
 - Phân quyền bằng `AuthFilter` + `AdminFilter`
 - Mật khẩu băm BCrypt, chống SQL injection bằng `PreparedStatement`, chống XSS bằng `<c:out>`
-- Đặt hàng chạy trong **transaction** (đơn hàng + chi tiết + trừ kho + cộng điểm)
-- Tự khởi tạo database và dữ liệu mẫu khi deploy
+- Các thao tác nhiều bước chạy trong **transaction**: đặt hàng (đơn + chi tiết + trừ kho + điểm
+  + bản ghi thanh toán PENDING + kiểm tra voucher lần cuối), huỷ đơn (hoàn kho/điểm), đổi trạng
+  thái, sổ địa chỉ (đặt/xoá mặc định), xoá mềm sản phẩm + ghi audit
+- Tự khởi tạo database, **tự nâng cấp DB cũ** (thêm cột/bảng mới, giữ dữ liệu) và nạp dữ liệu mẫu khi deploy
 
 ---
 
@@ -123,7 +145,7 @@ Hoặc bấm **Đăng ký** để tạo tài khoản mới (mật khẩu tối t
 
 ### Mặc định: H2 file (không cần cài gì)
 
-`src/main/resources/db.properties`
+`backend/src/main/resources/db.properties`
 
 ```properties
 driver=org.h2.Driver
@@ -153,32 +175,73 @@ Muốn **reset về dữ liệu gốc**: tắt Tomcat, xoá thư mục `pawmart-
 
 Driver MySQL đã được đóng gói sẵn trong WAR, không cần copy jar vào `tomcat/lib`.
 
+### Các bảng dữ liệu (schema.sql)
+
+| Nhóm | Bảng / cột | Ghi chú |
+|---|---|---|
+| Người dùng | `users` | có `points` (1 điểm = 1.000đ khi checkout), `role` ADMIN/CUSTOMER |
+| Danh mục & sản phẩm | `categories`, `products` | `products.deleted` = xoá mềm; `sold_count`, giảm giá theo % |
+| Giỏ & đơn | `orders`, `order_items` | `orders.updated_at` lưu lần đổi trạng thái gần nhất; `points_used`, `discount_amount` |
+| Địa chỉ | `user_addresses` | sổ địa chỉ giao hàng của khách (nhiều dòng / khách, có `is_default`) |
+| Thanh toán | `payments` | mỗi đơn sinh 1 giao dịch PENDING; COD hoặc BANK_TRANSFER; xác nhận thủ công → PAID |
+| Voucher | `vouchers` | `discount_type` PERCENT/FIXED, `discount_value`, `discount_percent` (tương thích), `start_date`, `expiry_date`, `max_discount_amount`, `usage_limit`, `max_uses_per_customer`, `active` |
+| Ghi chú nội bộ | `order_admin_notes` | chỉ admin xem; lưu `admin_id`, `admin_name`, `created_at`, không sửa/xoá |
+| Lịch sử xoá mềm | `product_delete_audit` | ghi ai xoá (`admin_id`, `admin_name`), lý do, thời điểm, `restored_at` |
+
+`DatabaseInitializer` tự tạo bảng nếu chưa có, **tự nâng cấp DB cũ** (thêm cột/bảng còn thiếu, điền lại tên voucher mẫu, đưa `updated_at` đơn cũ về `created_at`) và nạp dữ liệu mẫu — không cần import SQL tay.
+
 ---
 
-## 6. Cấu trúc thư mục
+## 6. Cấu trúc thư mục (backend / frontend tách riêng)
 
 ```
 pawmart-jsp/
-├── pom.xml                       ← khai báo thư viện
-├── HUONG-DAN-CODE.md             ← GIẢI THÍCH CODE + câu hỏi bảo vệ (đọc file này!)
-└── src/main/
-    ├── java/vn/pawmart/
-    │   ├── model/                ← Product, Category, User, Order, OrderItem, CartLine
-    │   ├── dao/                  ← SQL: ProductDAO, CategoryDAO, UserDAO, OrderDAO
-    │   ├── servlet/              ← controller phía khách (10 servlet)
-    │   ├── servlet/admin/        ← controller phía quản trị (6 servlet)
-    │   ├── filter/               ← Encoding, CommonData, Auth, Admin
-    │   ├── listener/             ← DatabaseInitializer (tạo bảng + seed lần đầu)
-    │   └── util/                 ← DBConnection, PasswordUtil, CartUtil, WebUtil
-    ├── resources/
-    │   ├── db.properties         ← cấu hình database
-    │   └── sql/                  ← schema.sql, seed.sql
-    └── webapp/
-        ├── WEB-INF/web.xml       ← khai báo trang lỗi
-        ├── WEB-INF/views/        ← toàn bộ JSP (không truy cập trực tiếp bằng URL)
-        ├── assets/style.css
-        └── images/               ← ảnh sản phẩm SVG
+├── pom.xml                          ← khai báo thư viện + trỏ Maven vào backend/ và frontend/
+├── mvnw, mvnw.cmd, .mvn/            ← Maven Wrapper
+├── README.md
+├── HUONG-DAN-CODE.md                ← GIẢI THÍCH CODE + câu hỏi bảo vệ (đọc file này!)
+│
+├── backend/                         ← BACKEND (Java + SQL + cấu hình)
+│   └── src/main/
+│       ├── java/vn/pawmart/
+│       │   ├── model/               ← Product, Category, User, Order, OrderItem, CartLine,
+│       │   │                          Voucher, UserAddress, Payment, OrderAdminNote,
+│       │   │                          ProductDeleteAudit, RevenuePoint
+│       │   ├── dao/                 ← SQL: CategoryDAO, ProductDAO, UserDAO, OrderDAO,
+│       │   │                          VoucherDAO, AddressDAO, PaymentDAO, OrderNoteDAO,
+│       │   │                          ProductAuditDAO
+│       │   ├── servlet/             ← controller phía khách (Home, Product, Cart, Checkout,
+│       │   │                          Address, Payment, OrderCancel, OrderDetail, Account...)
+│       │   ├── servlet/admin/       ← controller quản trị (Dashboard, Product, Order,
+│       │   │                          Voucher, Payment, OrderNote, ProductAudit...)
+│       │   ├── filter/              ← Encoding, CommonData, Auth, Admin
+│       │   ├── listener/            ← DatabaseInitializer (tạo/nâng cấp bảng + seed)
+│       │   └── util/                ← DBConnection, PasswordUtil, CartUtil, WebUtil,
+│       │                              OrderStatusRules (ma trận trạng thái đơn)
+│       └── resources/
+│           ├── db.properties        ← cấu hình database
+│           └── sql/                 ← schema.sql, seed.sql
+│
+└── frontend/                        ← FRONTEND (JSP + CSS + JS + ảnh)
+    ├── WEB-INF/web.xml              ← khai báo trang lỗi
+    ├── WEB-INF/views/               ← 24 file JSP (không truy cập trực tiếp bằng URL)
+    │   ├── *.jsp                    ← trang khách: home, products, product-detail, cart,
+    │   │                              checkout, login, register, account, payments, vouchers...
+    │   ├── admin/*.jsp              ← trang quản trị: dashboard, products, product-form,
+    │   │                              orders, vouchers, payments, product-audit
+    │   └── parts/*.jsp              ← header, footer, admin-nav, product-card
+    ├── assets/
+    │   ├── style.css                ← toàn bộ CSS
+    │   └── app.js                   ← JavaScript thuần (menu, sao chép mã, xoá từ khoá)
+    └── images/                      ← favicon + ảnh sản phẩm SVG
 ```
+
+**Vì sao vẫn build được khi tách 2 thư mục?** `pom.xml` khai báo:
+- `<sourceDirectory>backend/src/main/java</sourceDirectory>`
+- `<resources><resource><directory>backend/src/main/resources</directory></resource></resources>`
+- `maven-war-plugin` với `<warSourceDirectory>frontend</warSourceDirectory>`
+
+Nhờ vậy lệnh `.\mvnw.cmd clean package` vẫn tạo đúng `target/pawmart.war` (Java nằm trong `WEB-INF/classes`, JSP/CSS/JS nằm thẳng trong WAR).
 
 Giải thích chi tiết từng tầng và luồng request: xem **[HUONG-DAN-CODE.md](HUONG-DAN-CODE.md)**.
 
@@ -235,10 +298,50 @@ Chạy thật trên Tomcat 9.0.125 + JDK 25, H2 file:
 | Admin: dashboard, thêm/sửa/ngừng bán sản phẩm | OK |
 | Admin: lọc đơn, đổi trạng thái đơn | OK |
 | Ảnh, CSS tĩnh tải đúng | OK |
+| Sổ địa chỉ: thêm/sửa? (thêm, đặt mặc định, xoá), địa chỉ sai bị từ chối | OK |
+| Checkout: chọn địa chỉ đã lưu hoặc nhập mới + tích lưu vào sổ | OK |
+| Voucher: WELCOME15/PAW10/GIAM20; tạo FIXED/PERCENT, validate %, giá trị, ngày, trùng mã, sửa, bật/tắt | OK |
+| Voucher: giới hạn lượt/khách (ONCE10 dùng lần 2 bị chặn), giảm tối đa (cap 5.000đ) | OK |
+| Voucher: không tính đơn CANCELLED vào lượt dùng; hoàn lượt khi khách huỷ đơn PENDING | OK |
+| Điểm: dùng 1 điểm = 1.000đ khi checkout, trừ trong transaction; nhập quá số dư bị chặn; huỷ đơn hoàn lại điểm và session cập nhật đúng | OK |
+| Thanh toán: tạo payment PENDING cùng đơn; admin xác nhận BANK_TRANSFER → PAID, lần 2 bị chặn; /payments chỉ xem của mình | OK |
+| Khách tự huỷ đơn PENDING; không huỷ được đơn CONFIRMED; hoàn kho + điểm | OK |
+| Ma trận trạng thái admin: chặn nhảy cóc PENDING→COMPLETED, chặn rời trạng thái kết thúc COMPLETED/CANCELLED | OK |
+| Ghi chú nội bộ: admin thêm được (lưu tác giả + thời gian), khách không thấy | OK |
+| Xoá mềm sản phẩm + lý do → ẩn khỏi trang khách (404), chặn thêm vào giỏ, khôi phục được, audit còn nguyên | OK |
+| Dashboard: doanh thu ngày/tháng/năm chỉ tính đơn COMPLETED, thống kê sản phẩm, top bán chạy, chọn năm, năm sai fallback | OK |
+| Phân quyền: khách ẩn danh bị redirect `/login?next=...` ở `/checkout`, `/account`, `/payments`, `/orders`; demo không vào `/admin`, xem đơn người khác bị **403** | OK |
+| Nâng cấp DB cũ: thêm bảng/cột, giữ dữ liệu, `orders.updated_at` đơn cũ = `created_at`, seed bù voucher cũ còn thiếu tên | OK |
+| Reset DB trống: tự tạo bảng + seed đủ 3 voucher có tên, 16 sản phẩm, 2 tài khoản; empty state các trang admin | OK |
+| Kiểm thử HTTP tự động (2 script, DB sạch): **71 + 44 = 115 kiểm tra PASS, 0 FAIL** | OK |
+| Responsive 320 / 360 / 390 / 520 / 768 / 900 / 1024 / 1280 / 1440 / 1920px trên các trang khách + admin: không tràn ngang (`scrollWidth` = `innerWidth`) | OK |
 
 ---
 
-## 10. Ghi chú khi bảo vệ đồ án
+## 10. Phạm vi port từ DACS2 (đã làm & chỗ cố tình giản lược)
+
+Đã port các nghiệp vụ backend chính từ DACS2 sang PawMart:
+1. **Sổ địa chỉ giao hàng** đơn giản (`user_addresses`) + chọn địa chỉ khi checkout.
+2. **Khách tự huỷ đơn PENDING** + **ma trận chuyển trạng thái** (`OrderStatusRules`).
+3. **Thanh toán** (`payments`): ghi nhận giao dịch, lịch sử `/payments`, admin xác nhận chuyển khoản thủ công.
+4. **Voucher nâng cao**: PERCENT/FIXED, ngày bắt đầu/kết thúc, đơn tối thiểu, giảm tối đa, tổng lượt dùng, lượt/khách, sửa mã.
+5. **Ghi chú nội bộ** admin theo đơn (`order_admin_notes`), chỉ thêm mới, lưu tác giả/thời gian.
+6. **Xoá mềm sản phẩm** có lý do (`products.deleted`) + khôi phục + audit (`product_delete_audit`).
+7. **Dashboard doanh thu** theo ngày/tháng/năm (chỉ đơn COMPLETED) + thống kê sản phẩm/top bán chạy.
+
+Cố tình **không port** (và nói rõ khi bảo vệ):
+- **Product variants / SKU** — PawMart chỉ có 1 dòng sản phẩm/giá tồn kho, không tách biến thể.
+- **Sổ địa chỉ kiểu DACS2 nhiều ràng buộc phức tạp** — dùng bảng `user_addresses` gọn, dễ hiểu cho sinh viên năm 2.
+- **Giỏ hàng lưu DB** — vẫn dùng `CartUtil` lưu trong session như bản gốc PawMart.
+- **Manager/auth REST** — giữ `AuthFilter`/`AdminFilter` và JSP session như hiện tại, không thêm REST API.
+- **Cổng thanh toán tự động (VNPay/MoMo)** — mới ghi nhận + admin xác nhận chuyển khoản thủ công.
+- **CSRF token** trong form — ngoài phạm vi đồ án, đã ghi ở mục giản lược của `HUONG-DAN-CODE.md`.
+
+> Lưu ý: thư mục tham chiếu `DACS2/` đã được xoá khỏi workspace; mọi tính năng cần thiết đã nằm trong PawMart (`backend/` + `frontend/`).
+
+---
+
+## 11. Ghi chú khi bảo vệ đồ án
 
 - Project cố tình **không dùng thư viện hỗ trợ** (không Hibernate, không Spring) để thấy rõ
   JDBC và Servlet hoạt động thế nào.

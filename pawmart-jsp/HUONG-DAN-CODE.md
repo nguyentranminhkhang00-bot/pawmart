@@ -46,7 +46,7 @@ Người dùng bấm link
 |---|---|---|---|
 | Controller | `servlet/` | nhận request, kiểm tra dữ liệu, gọi DAO, chọn trang JSP | viết SQL, viết HTML dài |
 | Model | `model/`, `dao/` | dữ liệu + truy vấn database | biết gì về HTTP |
-| View | `webapp/WEB-INF/views/` | in HTML từ dữ liệu có sẵn | gọi DAO, mở connection |
+| View | `frontend/WEB-INF/views/` | in HTML từ dữ liệu có sẵn | gọi DAO, mở connection |
 
 ---
 
@@ -97,65 +97,81 @@ Vòng lặp này lặp đúng số sản phẩm servlet gửi sang, mỗi sản 
 
 ---
 
-## 3. Thư mục và từng file
+## 3. Thư mục và từng file (backend / frontend tách riêng)
+
+Dự án chia làm 2 thư mục gốc: **`backend/`** (Java + SQL + cấu hình) và **`frontend/`** (JSP + CSS + JS + ảnh).
+`pom.xml` ở gốc `pawmart-jsp/` trỏ Maven vào 2 thư mục này nên vẫn build ra 1 file `pawmart.war`.
 
 ```
 pawmart-jsp/
-├── pom.xml                          ← khai báo thư viện (servlet, jstl, h2, jbcrypt)
-└── src/main/
-    ├── java/vn/pawmart/
-    │   ├── model/                   ← lớp dữ liệu thuần (id, tên, giá...)
-    │   │   ├── Category.java
-    │   │   ├── Product.java         ← có getEffectivePrice() giá sau giảm
-    │   │   ├── User.java            ← có isAdmin()
-    │   │   ├── Order.java           ← có getStatusLabel() tiếng Việt
-    │   │   ├── OrderItem.java
-    │   │   └── CartLine.java        ← 1 dòng trong giỏ (sản phẩm + số lượng)
-    │   ├── dao/                     ← SQL nằm ở đây
-    │   │   ├── CategoryDAO.java
-    │   │   ├── ProductDAO.java      ← tìm kiếm, lọc, phân trang, CRUD
-    │   │   ├── UserDAO.java
-    │   │   └── OrderDAO.java        ← create() chạy trong transaction
-    │   ├── servlet/                 ← controller phía khách
-    │   │   ├── HomeServlet.java
-    │   │   ├── ProductListServlet.java
-    │   │   ├── ProductDetailServlet.java
-    │   │   ├── CartServlet.java
-    │   │   ├── CheckoutServlet.java
-    │   │   ├── LoginServlet.java
-    │   │   ├── RegisterServlet.java
-    │   │   ├── LogoutServlet.java
-    │   │   ├── AccountServlet.java
-    │   │   └── OrderDetailServlet.java
-    │   ├── servlet/admin/           ← controller phía quản trị
-    │   │   ├── AdminDashboardServlet.java
-    │   │   ├── AdminProductServlet.java
-    │   │   ├── AdminProductFormServlet.java
-    │   │   ├── AdminProductSaveServlet.java
-    │   │   ├── AdminOrderServlet.java
-    │   │   └── AdminOrderStatusServlet.java
-    │   ├── filter/
-    │   │   ├── EncodingFilter.java
-    │   │   ├── CommonDataFilter.java
-    │   │   ├── AuthFilter.java
-    │   │   └── AdminFilter.java
-    │   ├── listener/
-    │   │   └── DatabaseInitializer.java  ← tạo bảng + nạp dữ liệu mẫu lần đầu
-    │   └── util/
-    │       ├── DBConnection.java     ← đọc db.properties, mở Connection
-    │       ├── PasswordUtil.java     ← băm/kiểm tra mật khẩu BCrypt
-    │       ├── CartUtil.java         ← tính tiền, phí ship
-    │       └── WebUtil.java          ← parseInt, sinh mã đơn
-    ├── resources/
-    │   ├── db.properties             ← cấu hình database
-    │   └── sql/
-    │       ├── schema.sql            ← CREATE TABLE
-    │       └── seed.sql              ← 6 danh mục + 16 sản phẩm
-    └── webapp/
-        ├── WEB-INF/web.xml           ← khai báo trang lỗi 404/500, session-timeout
-        ├── WEB-INF/views/            ← toàn bộ JSP
-        ├── assets/style.css
-        └── images/products/*.svg
+├── pom.xml                          ← khai báo thư viện + sourceDirectory=backend, warSourceDirectory=frontend
+├── mvnw, mvnw.cmd, .mvn/            ← Maven Wrapper
+├── README.md
+├── HUONG-DAN-CODE.md
+│
+├── backend/                         ← BACKEND
+│   └── src/main/
+│       ├── java/vn/pawmart/
+│       │   ├── model/               ← lớp dữ liệu thuần (id, tên, giá...)
+│       │   │   ├── Category.java, Product.java, User.java, CartLine.java
+│       │   │   ├── Order.java       ← có getStatusLabel() tiếng Việt, updatedAt
+│       │   │   ├── OrderItem.java, Voucher.java, UserAddress.java
+│       │   │   ├── Payment.java, OrderAdminNote.java
+│       │   │   ├── ProductDeleteAudit.java
+│       │   │   └── RevenuePoint.java ← 1 mốc doanh thu cho dashboard ngày/tháng/năm
+│       │   ├── dao/                 ← SQL nằm ở đây
+│       │   │   ├── CategoryDAO.java, UserDAO.java
+│       │   │   ├── ProductDAO.java  ← tìm kiếm, lọc, phân trang, CRUD, xoá mềm, top bán chạy
+│       │   │   ├── OrderDAO.java    ← create()/cancel()/adminUpdateStatus()/doanh thu, transaction
+│       │   │   ├── VoucherDAO.java  ← kiểm tra & trừ lượt voucher trong transaction
+│       │   │   ├── AddressDAO.java  ← sổ địa chỉ giao hàng
+│       │   │   ├── PaymentDAO.java  ← tạo payment PENDING, xác nhận PAID, lịch sử
+│       │   │   ├── OrderNoteDAO.java ← ghi chú nội bộ (chỉ thêm)
+│       │   │   └── ProductAuditDAO.java ← ghi audit xoá mềm/khôi phục
+│       │   ├── servlet/             ← controller phía khách
+│       │   │   ├── HomeServlet.java, ProductListServlet.java, ProductDetailServlet.java
+│       │   │   ├── CartServlet.java, CheckoutServlet.java
+│       │   │   ├── LoginServlet.java, RegisterServlet.java, LogoutServlet.java
+│       │   │   ├── AccountServlet.java, AddressServlet.java
+│       │   │   ├── OrderDetailServlet.java, OrderCancelServlet.java
+│       │   │   ├── PaymentServlet.java
+│       │   │   └── VoucherServlet.java
+│       │   ├── servlet/admin/       ← controller phía quản trị
+│       │   │   ├── AdminDashboardServlet.java
+│       │   │   ├── AdminProductServlet.java, AdminProductFormServlet.java
+│       │   │   ├── AdminProductSaveServlet.java, AdminProductAuditServlet.java
+│       │   │   ├── AdminOrderServlet.java, AdminOrderStatusServlet.java
+│       │   │   ├── AdminOrderNoteServlet.java
+│       │   │   ├── AdminVoucherServlet.java
+│       │   │   └── AdminPaymentServlet.java
+│       │   ├── filter/
+│       │   │   ├── EncodingFilter.java, CommonDataFilter.java
+│       │   │   ├── AuthFilter.java  ← bảo vệ /checkout, /account, /addresses, /orders, /payments...
+│       │   │   └── AdminFilter.java
+│       │   ├── listener/
+│       │   │   └── DatabaseInitializer.java  ← tạo/nâng cấp bảng + nạp dữ liệu mẫu
+│       │   └── util/
+│       │       ├── DBConnection.java, PasswordUtil.java, WebUtil.java
+│       │       ├── CartUtil.java    ← tính tiền, phí ship (giỏ vẫn trong session)
+│       │       └── OrderStatusRules.java ← ma trận chuyển trạng thái đơn hợp lệ
+│       └── resources/
+│           ├── db.properties        ← cấu hình database
+│           └── sql/
+│               ├── schema.sql       ← CREATE TABLE (+ tự nâng cấp cột/bảng mới)
+│               └── seed.sql         ← 6 danh mục + 16 sản phẩm
+│
+└── frontend/                        ← FRONTEND
+    ├── WEB-INF/web.xml              ← khai báo trang lỗi 404/500, session-timeout
+    ├── WEB-INF/views/               ← toàn bộ JSP (24 file), không truy cập trực tiếp bằng URL
+    │   ├── *.jsp                    ← trang khách: home, products, product-detail, cart,
+    │   │                              checkout, login, register, account, payments, vouchers...
+    │   ├── admin/*.jsp              ← dashboard, products, product-form, orders, vouchers,
+    │   │                              payments, product-audit
+    │   └── parts/*.jsp              ← header, footer, admin-nav, product-card
+    ├── assets/
+    │   ├── style.css                ← CSS thuần
+    │   └── app.js                   ← JS thuần (menu, sao chép mã, xoá từ khoá)
+    └── images/                      ← favicon.svg + products/*.svg
 ```
 
 ---
@@ -288,15 +304,23 @@ public Product findById(int id) {
 
 ### Transaction — chỗ hay bị hỏi
 
-`OrderDAO.create()` ghi vào 3 bảng: `orders`, `order_items`, và trừ `products.stock`, cộng `users.points`.
-Nếu ghi đơn xong mà trừ kho lỗi thì dữ liệu sai. Vì vậy:
+Đặt hàng (`OrderDAO.create()`) ghi/ sửa nhiều bảng trong **một** transaction:
+`orders` → `order_items` → trừ `products.stock` (kèm điều kiện `stock >= ?` và `active = TRUE AND deleted = FALSE`)
+→ trừ `users.points` (nếu dùng điểm) → kiểm tra lại voucher lần cuối (`VoucherDAO`) → tạo `payments` PENDING.
+Nếu bất kỳ bước nào lỗi (hết hàng, voucher vừa hết lượt, điểm không đủ...) thì rollback toàn bộ:
 
 ```java
 conn.setAutoCommit(false);   // tắt tự lưu
-... INSERT order, INSERT items, UPDATE stock, UPDATE points ...
+... INSERT order, INSERT items, UPDATE stock, UPDATE points, INSERT payment ...
 conn.commit();               // tất cả cùng thành công
-// nếu catch (SQLException) → conn.rollback();  huỷ sạch
+// nếu có lỗi → conn.rollback();  huỷ sạch
 ```
+
+Các nghiệp vụ nhiều bước khác cũng dùng transaction:
+- **Huỷ đơn PENDING** (`OrderDAO.cancel`): đổi trạng thái + hoàn `stock`/`sold_count` + hoàn `users.points`.
+- **Admin đổi trạng thái** (`OrderDAO.adminUpdateStatus`): kiểm tra ma trận `OrderStatusRules`, cập nhật `status` + `updated_at`.
+- **Sổ địa chỉ** (`AddressDAO`): đặt mặc định mới thì bỏ mặc định cũ trong cùng transaction.
+- **Xoá mềm sản phẩm + audit** (`ProductAuditDAO`): cập nhật `deleted`/lý do và ghi `product_delete_audit` cùng lúc.
 
 Đây là **tính nguyên tử (atomicity)** của transaction — bài giảng CSDL gọi là ACID.
 
@@ -304,13 +328,14 @@ conn.commit();               // tất cả cùng thành công
 
 ## 8. Filter — code dùng chung chạy trước mọi trang
 
-`AuthFilter` khai báo:
+`AuthFilter` khai báo (rút gọn):
 
 ```java
-@WebFilter(urlPatterns = {"/checkout", "/account", "/orders"})
+@WebFilter(urlPatterns = {"/checkout", "/account", "/account/addresses", "/orders",
+        "/payments", "/order-cancel"})
 ```
 
-Nghĩa là 3 đường dẫn này bị chặn nếu `session.getAttribute("user") == null`:
+Nghĩa là các đường dẫn này bị chặn nếu `session.getAttribute("user") == null`:
 
 ```java
 resp.sendRedirect(req.getContextPath() + "/login?next=" + URLEncoder.encode(next, "UTF-8"));
@@ -334,10 +359,17 @@ thay vì 16 servlet đều phải `setAttribute`, ta đặt 1 lần trong filter
 | Mật khẩu lưu thô | băm BCrypt, không thể dịch ngược | `PasswordUtil` |
 | SQL injection | `PreparedStatement` + `?` | tất cả DAO |
 | XSS | `<c:out>` escape HTML khi in dữ liệu người dùng | JSP |
-| Chưa đăng nhập vào trang riêng | `AuthFilter` | filter |
-| Khách thường vào `/admin` | `AdminFilter` + kiểm tra trong `OrderDetailServlet` | filter, servlet |
-| Xem đơn của người khác | so `order.getUserId() != user.getId()` | `OrderDetailServlet` |
-| Sửa giỏ quá tồn kho | `Math.min(quantity, product.getStock())` ở CartServlet và kiểm tra lại lúc checkout | `CartServlet`, `CheckoutServlet` |
+| Chưa đăng nhập vào trang riêng | `AuthFilter` (gồm cả `/payments`, `/account/addresses`, `/order-cancel`) | filter |
+| Khách thường vào `/admin` | `AdminFilter` trả 403; `Admin*Servlet` cũng kiểm tra quyền | filter, servlet |
+| Xem đơn của người khác | so `order.getUserId() != user.getId()` (trừ admin) → 403 | `OrderDetailServlet` |
+| Xem lịch sử thanh toán người khác | `PaymentDAO` chỉ truy vấn theo `userId` của session | `PaymentServlet` |
+| Sửa giỏ quá tồn kho | `Math.min(quantity, product.getStock())` ở CartServlet + kiểm tra lại lúc checkout | `CartServlet`, `CheckoutServlet` |
+| Hai khách mua cùng sản phẩm cuối / dùng quá điểm | transaction + `UPDATE ... WHERE stock >= ?` + khoá user, kiểm tra số dòng cập nhật | `OrderDAO` |
+| Dùng voucher quá lượt / quá số lần mỗi khách / hết hạn | kiểm tra trong transaction (`VoucherDAO`), đếm đơn không tính CANCELLED | `VoucherDAO`, `OrderDAO` |
+| Voucher giảm quá giá trị đơn | giới hạn `<= subtotal`, có thêm `maxDiscountAmount` cho loại PERCENT | `CheckoutServlet`, `OrderDAO` |
+| Sản phẩm đã xoá mềm vẫn mua được | lọc `deleted = FALSE` ở trang khách, chặn thêm giỏ & trừ kho | `ProductDAO`, `CartServlet`, `OrderDAO` |
+| Trạng thái đơn nhảy cóc / sửa đơn đã kết thúc | ma trận `OrderStatusRules` kiểm tra cả servlet và DAO | `OrderStatusRules`, `OrderDAO` |
+| Xác nhận thanh toán sai loại / lần 2 | chỉ `BANK_TRANSFER` + `PENDING` → `PAID`, ghi `paid_at`, `confirmed_by` | `PaymentDAO`, `AdminPaymentServlet` |
 | Open redirect | `safeNext()` chỉ nhận đường dẫn bắt đầu bằng `/` | `LoginServlet` |
 | Lỗi font tiếng Việt | `EncodingFilter` + `charset=UTF-8` | filter, JSP |
 
@@ -352,13 +384,15 @@ BCrypt có **salt** ngẫu nhiên nên hai người cùng mật khẩu `123456` 
 2. `util/DBConnection.java` — 20 dòng, hiểu cách mở kết nối.
 3. `dao/ProductDAO.java` → hàm `findById()` và `mapProduct()`. Đây là khuôn mẫu của mọi DAO.
 4. `servlet/ProductListServlet.java` — xem cách đọc `q`, `category`, `page` và tính phân trang.
-5. `webapp/WEB-INF/views/products.jsp` + `parts/product-card.jsp` — xem dữ liệu hiện ra thế nào.
+5. `frontend/WEB-INF/views/products.jsp` + `parts/product-card.jsp` — xem dữ liệu hiện ra thế nào.
 6. `servlet/CartServlet.java` + `util/CartUtil.java` — giỏ hàng trong session.
-7. `servlet/CheckoutServlet.java` + `dao/OrderDAO.create()` — luồng đặt hàng và transaction.
+7. `servlet/CheckoutServlet.java` + `dao/OrderDAO.create()` — luồng đặt hàng, voucher, điểm và transaction.
 8. `filter/AuthFilter.java` → `servlet/LoginServlet.java` — đăng nhập và chặn trang.
-9. `listener/DatabaseInitializer.java` — vì sao chạy lần đầu đã có dữ liệu.
-10. `servlet/admin/*` — CRUD sản phẩm, đổi trạng thái đơn. So sánh với phần khách để thấy
-    cùng một khuôn mẫu lặp lại.
+9. `listener/DatabaseInitializer.java` — vì sao chạy lần đầu đã có dữ liệu, và cách nâng cấp DB cũ.
+10. `servlet/admin/*` — CRUD sản phẩm, đổi trạng thái đơn, voucher, thanh toán, ghi chú.
+11. `util/OrderStatusRules.java` → `OrderDAO.adminUpdateStatus()` — ma trận trạng thái đơn.
+12. `dao/AddressDAO.java`, `PaymentDAO.java`, `OrderNoteDAO.java`, `ProductAuditDAO.java` — phần port từ DACS2.
+13. `servlet/admin/AdminDashboardServlet.java` + `OrderDAO.revenueBy*()` — doanh thu ngày/tháng/năm.
 
 ---
 
@@ -394,7 +428,8 @@ chuẩn bị trước nên chạy nhanh hơn khi gọi nhiều lần.
 
 **7. Transaction dùng ở đâu?**
 Trong `OrderDAO.create()`. Một lần đặt hàng phải ghi `orders`, ghi `order_items`, trừ `stock`,
-cộng `points`. Tắt auto-commit, nếu một bước lỗi thì `rollback()` để không có đơn "nửa vời".
+trừ `points` (nếu dùng), kiểm tra lại voucher và tạo `payments` PENDING. Tắt auto-commit, nếu một bước lỗi
+thì `rollback()` để không có đơn "nửa vời". Huỷ đơn, đổi trạng thái, sổ địa chỉ, xoá mềm + audit cũng chạy transaction.
 
 **8. Filter khác servlet ở đâu?**
 Filter chạy trước servlet và có thể chặn request (`chain.doFilter` không gọi). Dùng cho việc
@@ -409,9 +444,10 @@ Không. Database chỉ lưu hash BCrypt có salt, ví dụ `$2a$10$...`. Khi đ�
 `BCrypt.checkpw(mậtKhẩuNgườiDùngNhập, hash)` để so sánh. Không thể dịch hash ngược thành mật khẩu.
 
 **11. Nếu hai khách cùng mua sản phẩm cuối cùng thì sao?**
-Code hiện kiểm tra tồn kho trước khi tạo đơn và trừ kho trong transaction. Với đồ án là đủ.
-Muốn chặt hơn thì `UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?` và kiểm tra
-số dòng cập nhật = 1, hoặc khoá dòng bằng `SELECT ... FOR UPDATE`.
+`OrderDAO.create()` trừ kho bằng câu có điều kiện:
+`UPDATE products SET stock = stock - ?, sold_count = sold_count + ? WHERE id = ? AND stock >= ? AND active = TRUE AND deleted = FALSE`.
+Nếu số dòng cập nhật = 0 thì báo lỗi và rollback toàn bộ đơn. Với điểm, DAO khoá dòng user
+(`SELECT points FROM users WHERE id = ? FOR UPDATE`) rồi kiểm tra số dư ngay trong transaction.
 
 **12. Tại sao ảnh sản phẩm lưu đường dẫn chứ không lưu file vào database?**
 Database chỉ nên lưu text/số. Ảnh là file nặng, lưu vào ổ đĩa (hoặc cloud) và lưu đường dẫn
@@ -419,8 +455,9 @@ Database chỉ nên lưu text/số. Ảnh là file nặng, lưu vào ổ đĩa (
 
 **13. Dữ liệu mẫu được nạp khi nào?**
 `DatabaseInitializer` là `ServletContextListener`, chạy một lần khi Tomcat start: tạo bảng nếu
-chưa có, nếu bảng `products` trống thì chạy `seed.sql`, nếu bảng `users` trống thì tạo 2 tài khoản
-(admin và demo) với mật khẩu băm BCrypt.
+chưa có, nâng cấp cột/bảng mới cho DB cũ (`upgradeSchema()`), nếu bảng `products` trống thì chạy
+`seed.sql`, nếu bảng `users` trống thì tạo 2 tài khoản (admin và demo) với mật khẩu băm BCrypt,
+và bù các voucher mẫu còn thiếu tên (`WELCOME15`, `PAW10`, `GIAM20`).
 
 **14. Vì sao `category_id` là khoá ngoại? Xoá danh mục thì sao?**
 Để đảm bảo mỗi sản phẩm thuộc một danh mục có thật. Project không cho xoá danh mục; sản phẩm
@@ -430,6 +467,39 @@ muốn "xoá" thì dùng `active = FALSE` (xoá mềm) để lịch sử đơn h
 Thêm bảng `reviews(id, product_id, user_id, rating, comment, created_at)`, thêm `ReviewDAO`
 theo đúng khuôn mẫu DAO hiện có, thêm servlet `POST /review` kiểm tra đã đăng nhập và đã mua hàng,
 rồi hiển thị bằng `<c:forEach>` trong `product-detail.jsp`. Không cần đổi kiến trúc.
+
+**16. Ma trận chuyển trạng thái đơn hoạt động thế nào?**
+`OrderStatusRules` quy định: `PENDING → CONFIRMED | CANCELLED`; `CONFIRMED → SHIPPING`;
+`SHIPPING → COMPLETED`; `COMPLETED` và `CANCELLED` là trạng thái kết thúc (không chuyển tiếp).
+Khách chỉ được tự huỷ khi đơn còn `PENDING` (`OrderCancelServlet`). Admin đổi trạng thái qua
+`AdminOrderStatusServlet`, DAO cập nhật có điều kiện `WHERE id = ? AND status = ?` để tránh ghi đè.
+
+**17. Voucher được kiểm tra những gì? Cách tính lượt dùng?**
+Mã được chuẩn hoá chữ hoa, không trùng; `discountValue > 0`, PERCENT ≤ 100; `minOrder ≥ 0`;
+`start_date ≤ expiry_date`; `usageLimit`/`maxUsesPerCustomer` > 0 nếu nhập; `maxDiscountAmount` > 0 nếu nhập.
+Lượt đã dùng **không lưu cột riêng** mà đếm từ bảng `orders` (bỏ đơn `CANCELLED`) nên huỷ đơn tự hoàn lượt.
+PERCENT có thể bị chặn bởi `maxDiscountAmount`; cả hai loại đều không giảm quá giá trị hàng (`subtotal`).
+Giới hạn mỗi khách đếm số đơn của đúng `userId` dùng mã đó (trừ CANCELLED). Việc kiểm tra lần cuối chạy
+trong transaction tạo đơn để tránh 2 tab cùng dùng một lượt cuối.
+
+**18. Xoá mềm sản phẩm khác xoá cứng thế nào?**
+Xoá mềm chỉ đặt `products.deleted = TRUE` (kèm lý do) nên lịch sử `order_items` cũ vẫn giữ nguyên.
+Sản phẩm bị ẩn khỏi trang khách (`ProductDAO` lọc `deleted = FALSE`), không xem chi tiết được (404)
+và không thêm được vào giỏ. Admin khôi phục bằng `deleted = FALSE`; mọi lần xoá/khôi phục ghi vào
+`product_delete_audit` (ai làm, lúc nào, lý do) và không sửa/xoá bản ghi audit.
+
+**19. Ghi chú nội bộ và thanh toán được lưu thế nào?**
+`order_admin_notes` chỉ admin đọc thấy (khách xem chi tiết đơn không thấy khối này), chỉ cho thêm mới,
+lưu `admin_id`, `admin_name`, `created_at`. Mỗi đơn tạo 1 dòng `payments` ở trạng thái `PENDING` trong
+cùng transaction đặt hàng. Admin chỉ xác nhận được giao dịch `BANK_TRANSFER` đang `PENDING` → `PAID`
+(kèm `paid_at`, `confirmed_by`); xác nhận lần 2 hoặc COD sẽ bị từ chối. Khách xem lịch sử tại `/payments`
+(chỉ giao dịch của chính mình).
+
+**20. Dashboard tính doanh thu thế nào?**
+Chỉ cộng các đơn có `status = 'COMPLETED'` (đơn huỷ/chưa xong không tính). `OrderDAO` có
+`revenueByDay(year)`, `revenueByMonth(year)`, `revenueByYear()` nhóm theo ngày/tháng/năm của
+`orders.created_at`; `AdminDashboardServlet` kiểm tra tham số `year` (năm hợp lệ, sai thì fallback năm hiện tại)
+và đưa sang `admin/dashboard.jsp` cùng thống kê sản phẩm + top bán chạy.
 
 ---
 
@@ -443,6 +513,9 @@ rồi hiển thị bằng `<c:forEach>` trong `product-detail.jsp`. Không cần
 | Tìm kiếm | `LIKE %...%` | full-text search |
 | Ảnh sản phẩm | file SVG có sẵn | upload ảnh, lưu cloud |
 | Phân quyền | 2 role | phân quyền chi tiết theo chức năng |
+| CSRF token | form chưa có token chống CSRF | thêm token ẩn + kiểm tra ở filter |
+| Biến thể sản phẩm | 1 giá/tồn kho cho mỗi sản phẩm | bảng product variants/SKU như DACS2 |
+| Phạm vi port DACS2 | 7 nhóm tính năng backend chính | không port product variants, REST/auth riêng, giỏ DB |
 
 Nói được bảng này chứng tỏ bạn hiểu giới hạn của đồ án — giảng viên rất thích điều đó.
 
