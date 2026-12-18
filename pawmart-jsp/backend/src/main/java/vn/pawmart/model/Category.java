@@ -1,22 +1,16 @@
 package vn.pawmart.model;
 
-/**
- * Một danh mục sản phẩm, ví dụ: "Hạt cho mèo".
- * Các trường trùng với cột trong bảng categories.
- */
 public class Category {
 
-    private int id;
+    private String id;
     private String name;
-    private String petType;   // CAT, DOG hoặc ALL
-    private String icon;      // emoji hiển thị
-    private int sortOrder;
+    private String description;
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -28,27 +22,11 @@ public class Category {
         this.name = name;
     }
 
-    public String getPetType() {
-        return petType;
+    public String getDescription() {
+        return description;
     }
 
-    public void setPetType(String petType) {
-        this.petType = petType;
-    }
-
-    public String getIcon() {
-        return icon;
-    }
-
-    public void setIcon(String icon) {
-        this.icon = icon;
-    }
-
-    public int getSortOrder() {
-        return sortOrder;
-    }
-
-    public void setSortOrder(int sortOrder) {
-        this.sortOrder = sortOrder;
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

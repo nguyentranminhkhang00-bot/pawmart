@@ -1,7 +1,6 @@
 package vn.pawmart.servlet;
 
 import vn.pawmart.dao.OrderDAO;
-import vn.pawmart.dao.UserDAO;
 import vn.pawmart.model.Order;
 import vn.pawmart.model.User;
 
@@ -34,29 +33,23 @@ public class OrderCancelServlet extends HttpServlet {
             resp.sendRedirect(req.getContextPath() + "/account");
             return;
         }
-        if (order.getUserId() != user.getId()) {
+        if (!order.getCustomerId().equals(user.getId())) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền huỷ đơn hàng này");
             return;
         }
         if (!"PENDING".equals(order.getStatus())) {
             req.getSession().setAttribute("error", "Chỉ có thể tự huỷ đơn đang chờ xác nhận.");
-            resp.sendRedirect(req.getContextPath() + "/orders?code=" + order.getCode());
+            resp.sendRedirect(req.getContextPath() + "/orders?code=" + order.getOrderCode());
             return;
         }
 
-        boolean cancelled = orderDAO.cancelPendingOrder(order.getCode(), user.getId());
+        boolean cancelled = orderDAO.cancelPendingOrder(order.getOrderCode(), user.getId());
         if (cancelled) {
-            // Đơn huỷ đã hoàn điểm vào DB → đọc lại để session hiển thị đúng ngay.
-            UserDAO userDAO = new UserDAO();
-            User freshUser = userDAO.findById(user.getId());
-            if (freshUser != null) {
-                req.getSession().setAttribute("user", freshUser);
-            }
-            req.getSession().setAttribute("message", "Đã huỷ đơn hàng " + order.getCode() + ".");
+            req.getSession().setAttribute("message", "Đã huỷ đơn hàng " + order.getOrderCode() + ".");
         } else {
             req.getSession().setAttribute("error",
                     "Không thể huỷ đơn vì trạng thái đơn vừa thay đổi. Vui lòng tải lại trang.");
         }
-        resp.sendRedirect(req.getContextPath() + "/orders?code=" + order.getCode());
+        resp.sendRedirect(req.getContextPath() + "/orders?code=" + order.getOrderCode());
     }
 }

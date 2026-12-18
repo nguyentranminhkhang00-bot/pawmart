@@ -32,35 +32,35 @@ public class DatabaseInitializer implements ServletContextListener {
 
     @Override
     public void contextInitialized(ServletContextEvent event) {
-        try {
-            runScript("sql/schema.sql");
-            upgradeSchema();
+        event.getServletContext().log("PawMart: Bỏ qua khởi tạo database (sử dụng DB có sẵn)");
+    }
 
-            if (isEmpty("products")) {
-                runScript("sql/seed.sql");
-                event.getServletContext().log("PawMart: đã nạp dữ liệu mẫu sản phẩm");
+    /** Kiểm tra xem các bảng cốt lõi đã tồn tại trong DB chưa */
+    private boolean tablesExist() throws Exception {
+        String[] coreTables = {"categories", "products", "users", "orders"};
+        try (Connection conn = DBConnection.getConnection();
+             ResultSet rs = conn.getMetaData().getTables(null, null, null, new String[]{"TABLE"})) {
+            java.util.Set<String> existingTables = new java.util.HashSet<>();
+            while (rs.next()) {
+                existingTables.add(rs.getString("TABLE_NAME").toLowerCase());
             }
-
-            if (isEmpty("users")) {
-                seedUsers();
-                event.getServletContext().log("PawMart: đã tạo tài khoản admin@pawmart.vn và demo@pawmart.vn");
+            for (String table : coreTables) {
+                if (!existingTables.contains(table.toLowerCase())) {
+                    return false;
+                }
             }
-
-            // Luôn kiểm tra bổ sung mã mẫu còn thiếu (DB cũ có thể chỉ có một phần mã).
-            int seededVouchers = seedVouchers();
-            if (seededVouchers > 0) {
-                event.getServletContext().log("PawMart: đã nạp " + seededVouchers + " mã giảm giá mẫu");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Không khởi tạo được database: " + e.getMessage(), e);
+            return true;
         }
     }
 
     /** Đọc file .sql trong resources rồi chạy từng câu lệnh (cắt theo dấu ;). */
-    private void runScript(String path) throws Exception {
+    private void runScript(String path, ServletContextEvent event) throws Exception {
         InputStream in = getClass().getClassLoader().getResourceAsStream(path);
         if (in == null) {
-            throw new IllegalStateException("Không tìm thấy " + path);
+            if (event != null) {
+                event.getServletContext().log("PawMart: bỏ qua " + path + " (file không tồn tại - dùng DB có sẵn)");
+            }
+            return;
         }
 
         StringBuilder content = new StringBuilder();
@@ -104,7 +104,7 @@ public class DatabaseInitializer implements ServletContextListener {
         admin.setPasswordHash(PasswordUtil.hash("Admin@123"));
         admin.setPhone("19001234");
         admin.setRole("ADMIN");
-        dao.insert(admin);
+        dao.register(admin);
 
         User demo = new User();
         demo.setFullName("Nguyễn Minh Anh");
@@ -112,7 +112,7 @@ public class DatabaseInitializer implements ServletContextListener {
         demo.setPasswordHash(PasswordUtil.hash("Demo@123"));
         demo.setPhone("0912345678");
         demo.setRole("CUSTOMER");
-        dao.insert(demo);
+        dao.register(demo);
     }
 
     /**

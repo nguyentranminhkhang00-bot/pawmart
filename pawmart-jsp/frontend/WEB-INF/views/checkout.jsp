@@ -102,7 +102,7 @@
                 </span>
             </label>
             <label class="radio">
-                <input type="radio" name="paymentMethod" value="BANK_TRANSFER">
+                <input type="radio" name="paymentMethod" value="BANK">
                 <span>Chuyển khoản ngân hàng
                     <small class="radio-hint">Đặt hàng xong, trang chi tiết đơn sẽ hiện số tài khoản + nội dung chuyển khoản để bạn chuyển đúng</small>
                 </span>
@@ -114,7 +114,8 @@
 
             <c:forEach var="line" items="${lines}">
                 <div class="summary-item">
-                    <span><c:out value="${line.product.name}"/> × ${line.quantity}</span>
+                    <span><c:out value="${line.variant.goodName}"/>
+                        <c:if test="${not empty line.variant.specLabel}"> (<c:out value="${line.variant.specLabel}"/>)</c:if> × ${line.quantity}</span>
                     <strong><fmt:formatNumber value="${line.lineTotal}" type="number"/>đ</strong>
                 </div>
             </c:forEach>
@@ -124,13 +125,6 @@
                 <input type="text" name="voucherCode" placeholder="Ví dụ: WELCOME15"
                        value="${fn:escapeXml(formVoucherCode)}" style="text-transform:uppercase">
             </label>
-            <label>
-                💰 Dùng điểm (1 điểm = 1.000đ)
-                <input type="number" name="pointsUsed" id="pointsUsedInput" min="0"
-                       max="${pointsBalance}" value="${fn:escapeXml(formPointsUsed)}" placeholder="0">
-                <small class="hint">Bạn có <strong>${pointsBalance}</strong> điểm. <span id="pointsPreview"></span></small>
-            </label>
-
             <div class="summary-row">
                 <span>Tạm tính</span>
                 <strong><fmt:formatNumber value="${subtotal}" type="number"/>đ</strong>
@@ -141,21 +135,6 @@
                     <strong>−<fmt:formatNumber value="${voucherDiscount}" type="number"/>đ</strong>
                 </div>
             </c:if>
-            <c:if test="${pointsValue > 0}">
-                <div class="summary-row discount-row">
-                    <span>Điểm giảm</span>
-                    <strong>−<fmt:formatNumber value="${pointsValue}" type="number"/>đ</strong>
-                </div>
-            </c:if>
-            <div class="summary-row">
-                <span>Phí giao hàng</span>
-                <strong>
-                    <c:choose>
-                        <c:when test="${shippingFee == 0}">Miễn phí</c:when>
-                        <c:otherwise><fmt:formatNumber value="${shippingFee}" type="number"/>đ</c:otherwise>
-                    </c:choose>
-                </strong>
-            </div>
             <div class="summary-total">
                 <span>Tổng cộng</span>
                 <strong><fmt:formatNumber value="${total}" type="number"/>đ</strong>
@@ -170,19 +149,6 @@
 <jsp:include page="/WEB-INF/views/parts/footer.jsp"/>
 
 <script>
-    // Hiện ước tính số tiền được giảm theo số điểm đang nhập (chỉ là xem trước,
-    // số tiền giảm cuối cùng do server tính lại cho chắc chắn).
-    var pointsInput = document.getElementById("pointsUsedInput");
-    var pointsPreview = document.getElementById("pointsPreview");
-    function updatePointsPreview() {
-        var points = parseInt(pointsInput.value || "0", 10) || 0;
-        pointsPreview.textContent = points > 0
-            ? "≈ giảm tối đa " + (points * 1000).toLocaleString("vi-VN") + "đ."
-            : "";
-    }
-    pointsInput.addEventListener("input", updatePointsPreview);
-    updatePointsPreview();
-
     // Chọn địa chỉ đã lưu thì khoá ô nhập địa chỉ mới (server vẫn tự kiểm tra lại).
     (function () {
         var radios = document.querySelectorAll('input[name="addressId"][type="radio"]');

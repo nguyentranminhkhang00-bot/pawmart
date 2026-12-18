@@ -8,40 +8,42 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Truy vấn bảng vouchers:
- *   - Khách: xem mã đang bật, trong thời gian sử dụng, còn hạn.
+ * Truy vấn bảng Discounts (mã giảm giá của shop):
+ *   - Khách: xem mã đang bật, trong khoảng StartDate..EndDate.
  *   - Admin: xem tất cả, thêm/sửa, bật/tắt.
  *   - Checkout: đếm số lượt đã dùng (không tính đơn CANCELLED) để kiểm tra giới hạn.
  */
 public class VoucherDAO {
 
     private static final String BASE_SELECT =
-            "SELECT v.*, " +
-            "(SELECT COUNT(*) FROM orders o WHERE o.voucher_code = v.code AND o.status <> 'CANCELLED') AS used_count " +
-            "FROM vouchers v ";
+            "SELECT d.*, " +
+            "(SELECT COUNT(*) FROM Orders o WHERE o.DiscountCodeSnapshot = d.DiscountCode " +
+            "AND o.Status <> 'CANCELLED') AS used_count " +
+            "FROM Discounts d ";
 
-    /** Mọi mã (kể cả đã hết hạn/đã tắt) cho trang quản trị, mới nhất trước. */
+    /** Mọi mã (kể cả đã hết hạn/đã tắt) cho trang quản trị. */
     public List<Voucher> findAll() {
-        return query(BASE_SELECT + "ORDER BY v.id DESC");
+        return query(BASE_SELECT + "ORDER BY d.DiscountID DESC");
     }
 
-    /** Mã đang bật và nằm trong khoảng start_date..expiry_date — cho trang chủ + /vouchers. */
+    /** Mã đang bật và nằm trong khoảng StartDate..EndDate — cho trang chủ + /vouchers. */
     public List<Voucher> findActiveList() {
         String sql = BASE_SELECT +
-                "WHERE v.active = TRUE " +
-                "AND (v.start_date IS NULL OR v.start_date <= CURRENT_DATE) " +
-                "AND (v.expiry_date IS NULL OR v.expiry_date >= CURRENT_DATE) " +
-                "ORDER BY v.expiry_date, v.id DESC";
+                "WHERE d.IsActive = 1 " +
+                "AND (d.StartDate IS NULL OR d.StartDate <= SYSDATETIME()) " +
+                "AND (d.EndDate IS NULL OR d.EndDate >= SYSDATETIME()) " +
+                "ORDER BY d.EndDate, d.DiscountID DESC";
         return query(sql);
     }
 
     public Voucher findByCode(String code) {
-        String sql = BASE_SELECT + "WHERE v.code = ?";
+        String sql = BASE_SELECT + "WHERE d.DiscountCode = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, code);
@@ -53,11 +55,11 @@ public class VoucherDAO {
         }
     }
 
-    public Voucher findById(int id) {
-        String sql = BASE_SELECT + "WHERE v.id = ?";
+    public Voucher findById(String discountId) {
+        String sql = BASE_SELECT + "WHERE d.DiscountID = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
+            ps.setString(1, discountId);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapVoucher(rs) : null;
             }
@@ -66,42 +68,50 @@ public class VoucherDAO {
         }
     }
 
+    /** Thêm mã mới, DiscountID do app sinh dạng D0005... */
     public void insert(Voucher voucher) {
-        String sql = "INSERT INTO vouchers (code, name, discount_type, discount_percent, discount_value, " +
-                "min_order, start_date, expiry_date, max_discount_amount, usage_limit, max_uses_per_customer, active) " +
+        String sql = "INSERT INTO Discounts (DiscountID, DiscountCode, DiscountName, DiscountType, DiscountValue, " +
+                "MinOrderAmount, StartDate, EndDate, MaxDiscountAmount, UsageLimit, MaxUsesPerCustomer, IsActive) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
+        String discountId = nextDiscountId();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            bindVoucher(ps, voucher);
+
+            ps.setString(1, discountId);
+            bindVoucher(ps, voucher, 2);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi thêm mã giảm giá", e);
         }
+        voucher.setId(discountId);
     }
 
     public void update(Voucher voucher) {
-        String sql = "UPDATE vouchers SET code = ?, name = ?, discount_type = ?, discount_percent = ?, " +
-                "discount_value = ?, min_order = ?, start_date = ?, expiry_date = ?, max_discount_amount = ?, " +
-                "usage_limit = ?, max_uses_per_customer = ?, active = ? WHERE id = ?";
+        String sql = "UPDATE Discounts SET DiscountCode = ?, DiscountName = ?, DiscountType = ?, " +
+                "DiscountValue = ?, MinOrderAmount = ?, StartDate = ?, EndDate = ?, " +
+                "MaxDiscountAmount = ?, UsageLimit = ?, MaxUsesPerCustomer = ?, IsActive = ? " +
+                "WHERE DiscountID = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            bindVoucher(ps, voucher);
-            ps.setInt(13, voucher.getId());
+
+            bindVoucher(ps, voucher, 1);
+            ps.setString(12, voucher.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi cập nhật mã giảm giá", e);
         }
     }
 
-    public void setActive(int id, boolean active) {
-        String sql = "UPDATE vouchers SET active = ? WHERE id = ?";
+    public void setActive(String discountId, boolean active) {
+        String sql = "UPDATE Discounts SET IsActive = ?, UpdatedAt = SYSDATETIME() WHERE DiscountID = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setBoolean(1, active);
-            ps.setInt(2, id);
+
+            ps.setInt(1, active ? 1 : 0);
+            ps.setString(2, discountId);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi cập nhật mã giảm giá", e);
@@ -110,7 +120,7 @@ public class VoucherDAO {
 
     /** Tổng số đơn chưa huỷ đã dùng mã này. */
     public int countUses(String code) {
-        String sql = "SELECT COUNT(*) FROM orders WHERE voucher_code = ? AND status <> 'CANCELLED'";
+        String sql = "SELECT COUNT(*) FROM Orders WHERE DiscountCodeSnapshot = ? AND Status <> 'CANCELLED'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, code);
@@ -124,12 +134,13 @@ public class VoucherDAO {
     }
 
     /** Số đơn chưa huỷ của một khách đã dùng mã này. */
-    public int countUsesByUser(String code, int userId) {
-        String sql = "SELECT COUNT(*) FROM orders WHERE voucher_code = ? AND user_id = ? AND status <> 'CANCELLED'";
+    public int countUsesByUser(String code, String customerId) {
+        String sql = "SELECT COUNT(*) FROM Orders WHERE DiscountCodeSnapshot = ? " +
+                "AND CustomerID = ? AND Status <> 'CANCELLED'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, code);
-            ps.setInt(2, userId);
+            ps.setString(2, customerId);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 return rs.getInt(1);
@@ -141,26 +152,43 @@ public class VoucherDAO {
 
     // ------------------- Hàm phụ -------------------
 
-    private void bindVoucher(PreparedStatement ps, Voucher v) throws SQLException {
-        ps.setString(1, v.getCode());
-        ps.setString(2, v.getName());
-        ps.setString(3, v.getDiscountType());
-        ps.setInt(4, Voucher.TYPE_PERCENT.equals(v.getDiscountType()) ? v.getDiscountValue() : 0);
-        ps.setInt(5, v.getDiscountValue());
-        ps.setInt(6, v.getMinOrder());
-        setDate(ps, 7, v.getStartDate());
-        setDate(ps, 8, v.getExpiryDate());
-        setNullableInt(ps, 9, v.getMaxDiscountAmount());
-        setNullableInt(ps, 10, v.getUsageLimit());
-        setNullableInt(ps, 11, v.getMaxUsesPerCustomer());
-        ps.setBoolean(12, v.isActive());
+    private String nextDiscountId() {
+        String sql = "SELECT MAX(CAST(SUBSTRING(DiscountID, 2, 4) AS INT)) FROM Discounts";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            int next = 1;
+            if (rs.next() && !rs.wasNull()) {
+                next = rs.getInt(1) + 1;
+            }
+            return String.format("D%04d", next);
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi sinh mã giảm giá", e);
+        }
     }
 
-    private void setDate(PreparedStatement ps, int index, Date date) throws SQLException {
+    /** Gắn các trường của voucher bắt đầu từ chỉ số cột first (do DiscountID ở trước). */
+    private void bindVoucher(PreparedStatement ps, Voucher v, int first) throws SQLException {
+        ps.setString(first + 0, v.getCode());
+        ps.setString(first + 1, v.getName());
+        ps.setString(first + 2, Voucher.TYPE_PERCENT.equals(v.getDiscountType()) ? "PERCENT" : "FIXED");
+        ps.setInt(first + 3, v.getDiscountValue());
+        ps.setInt(first + 4, v.getMinOrder());
+        setDateTime(ps, first + 5, v.getStartDate());
+        setDateTime(ps, first + 6, v.getExpiryDate());
+        setNullableInt(ps, first + 7, v.getMaxDiscountAmount());
+        setNullableInt(ps, first + 8, v.getUsageLimit());
+        setNullableInt(ps, first + 9, v.getMaxUsesPerCustomer());
+        ps.setInt(first + 10, v.isActive() ? 1 : 0);
+    }
+
+    private void setDateTime(PreparedStatement ps, int index, Date date) throws SQLException {
         if (date == null) {
-            ps.setNull(index, Types.DATE);
+            ps.setNull(index, Types.TIMESTAMP);
         } else {
-            ps.setDate(index, date);
+            ps.setTimestamp(index, new Timestamp(date.getTime()));
         }
     }
 
@@ -188,32 +216,31 @@ public class VoucherDAO {
 
     private Voucher mapVoucher(ResultSet rs) throws SQLException {
         Voucher voucher = new Voucher();
-        voucher.setId(rs.getInt("id"));
-        voucher.setCode(rs.getString("code"));
-        voucher.setName(rs.getString("name"));
+        voucher.setId(rs.getString("DiscountID"));
+        voucher.setCode(rs.getString("DiscountCode"));
+        voucher.setName(rs.getString("DiscountName"));
 
-        String type = rs.getString("discount_type");
+        String type = rs.getString("DiscountType");
         if (type == null || type.isBlank()) {
             type = Voucher.TYPE_PERCENT;
         }
         voucher.setDiscountType(type);
+        voucher.setDiscountValue(rs.getInt("DiscountValue"));
 
-        int value = rs.getInt("discount_value");
-        if (value == 0 && Voucher.TYPE_PERCENT.equals(type)) {
-            value = rs.getInt("discount_percent"); // tương thích dữ liệu cũ
-        }
-        voucher.setDiscountValue(value);
-        voucher.setDiscountPercent(Voucher.TYPE_PERCENT.equals(type) ? value : 0);
-
-        voucher.setMinOrder(rs.getInt("min_order"));
-        voucher.setStartDate(rs.getDate("start_date"));
-        voucher.setExpiryDate(rs.getDate("expiry_date"));
-        voucher.setMaxDiscountAmount(getNullableInt(rs, "max_discount_amount"));
-        voucher.setUsageLimit(getNullableInt(rs, "usage_limit"));
-        voucher.setMaxUsesPerCustomer(getNullableInt(rs, "max_uses_per_customer"));
-        voucher.setActive(rs.getBoolean("active"));
+        voucher.setMinOrder(rs.getInt("MinOrderAmount"));
+        voucher.setStartDate(toSqlDate(rs, "StartDate"));
+        voucher.setExpiryDate(toSqlDate(rs, "EndDate"));
+        voucher.setMaxDiscountAmount(getNullableInt(rs, "MaxDiscountAmount"));
+        voucher.setUsageLimit(getNullableInt(rs, "UsageLimit"));
+        voucher.setMaxUsesPerCustomer(getNullableInt(rs, "MaxUsesPerCustomer"));
+        voucher.setActive(rs.getBoolean("IsActive"));
         voucher.setUsedCount(rs.getInt("used_count"));
         return voucher;
+    }
+
+    private Date toSqlDate(ResultSet rs, String column) throws SQLException {
+        Timestamp ts = rs.getTimestamp(column);
+        return ts == null ? null : new Date(ts.getTime());
     }
 
     private Integer getNullableInt(ResultSet rs, String column) throws SQLException {

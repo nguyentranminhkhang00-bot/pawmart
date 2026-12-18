@@ -3,7 +3,6 @@ package vn.pawmart.servlet.admin;
 import vn.pawmart.dao.CategoryDAO;
 import vn.pawmart.dao.ProductDAO;
 import vn.pawmart.model.Product;
-import vn.pawmart.util.WebUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -26,15 +25,11 @@ public class AdminProductFormServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        int id = WebUtil.parseInt(req.getParameter("id"), 0);
-        Product product = id > 0 ? productDAO.findById(id) : null;
+        String id = req.getParameter("id") == null ? "" : req.getParameter("id").trim();
+        Product product = id.isEmpty() ? null : productDAO.findById(id);
 
         if (product == null) {
-            // Sản phẩm mới với giá trị mặc định
             product = new Product();
-            product.setPetType("ALL");
-            product.setActive(true);
-            product.setStock(10);
         }
 
         req.setAttribute("product", product);

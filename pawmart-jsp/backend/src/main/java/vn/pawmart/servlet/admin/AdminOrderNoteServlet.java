@@ -26,17 +26,16 @@ public class AdminOrderNoteServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         User admin = (User) req.getSession().getAttribute("user");
-        int orderId = WebUtil.parseInt(req.getParameter("orderId"), 0);
-        String code = req.getParameter("code");
+        String code = req.getParameter("code") == null ? "" : req.getParameter("code").trim();
         String content = req.getParameter("content") == null ? "" : req.getParameter("content").trim();
 
-        if (orderId <= 0) {
+        if (code.isEmpty()) {
             req.getSession().setAttribute("error", "Không tìm thấy đơn hàng cần ghi chú.");
         } else if (content.isEmpty()) {
             req.getSession().setAttribute("error", "Vui lòng nhập nội dung ghi chú.");
         } else if (content.length() > 2000) {
             req.getSession().setAttribute("error", "Ghi chú tối đa 2.000 ký tự.");
-        } else if (orderNoteDAO.add(orderId, admin.getId(), admin.getFullName(), content)) {
+        } else if (orderNoteDAO.add(code, admin.getId(), content)) {
             req.getSession().setAttribute("message", "Đã thêm ghi chú nội bộ cho đơn hàng.");
         } else {
             req.getSession().setAttribute("error", "Không tìm thấy đơn hàng cần ghi chú.");

@@ -36,7 +36,7 @@ public class AddressServlet extends HttpServlet {
 
         User user = (User) req.getSession().getAttribute("user");
         String action = req.getParameter("action");
-        int id = WebUtil.parseInt(req.getParameter("id"), 0);
+        String id = req.getParameter("id") == null ? "" : req.getParameter("id").trim();
 
         if ("delete".equals(action)) {
             boolean ok = addressDAO.delete(id, user.getId());

@@ -73,29 +73,9 @@
                 <div class="mega-menu">
                     <div class="mega-columns">
                         <div class="mega-col">
-                            <h4>🐱 Thức ăn cho mèo</h4>
+                            <h4>🐾 Danh mục sản phẩm</h4>
                             <c:forEach var="cat" items="${categories}">
-                                <c:if test="${cat.petType == 'CAT'}">
-                                    <a href="${ctx}/products?category=${cat.id}"><c:out value="${cat.icon}"/> <c:out value="${cat.name}"/></a>
-                                </c:if>
-                            </c:forEach>
-                            <a class="mega-all" href="${ctx}/products?petType=CAT">Xem tất cả đồ cho mèo →</a>
-                        </div>
-                        <div class="mega-col">
-                            <h4>🐶 Thức ăn cho chó</h4>
-                            <c:forEach var="cat" items="${categories}">
-                                <c:if test="${cat.petType == 'DOG'}">
-                                    <a href="${ctx}/products?category=${cat.id}"><c:out value="${cat.icon}"/> <c:out value="${cat.name}"/></a>
-                                </c:if>
-                            </c:forEach>
-                            <a class="mega-all" href="${ctx}/products?petType=DOG">Xem tất cả đồ cho chó →</a>
-                        </div>
-                        <div class="mega-col">
-                            <h4>🎾 Đồ chơi &amp; chăm sóc</h4>
-                            <c:forEach var="cat" items="${categories}">
-                                <c:if test="${cat.petType == 'ALL'}">
-                                    <a href="${ctx}/products?category=${cat.id}"><c:out value="${cat.icon}"/> <c:out value="${cat.name}"/></a>
-                                </c:if>
+                                <a href="${ctx}/products?category=${cat.id}"><c:out value="${cat.name}"/></a>
                             </c:forEach>
                             <a class="mega-all" href="${ctx}/products">Xem tất cả sản phẩm →</a>
                         </div>
@@ -109,8 +89,6 @@
                 </div>
             </div>
 
-            <a href="${ctx}/products?petType=DOG">Chó</a>
-            <a href="${ctx}/products?petType=CAT">Mèo</a>
             <a href="${ctx}/products?sort=best_selling">Bán chạy</a>
             <a href="${ctx}/products?sort=newest">Mới nhất</a>
             <a href="${ctx}/vouchers">Mã giảm giá</a>

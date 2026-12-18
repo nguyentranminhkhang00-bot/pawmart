@@ -1,8 +1,8 @@
 package vn.pawmart.servlet;
 
-import vn.pawmart.dao.ProductDAO;
+import vn.pawmart.dao.VariantDAO;
 import vn.pawmart.model.CartLine;
-import vn.pawmart.model.Product;
+import vn.pawmart.model.Variant;
 import vn.pawmart.util.CartUtil;
 
 import javax.servlet.ServletException;
@@ -19,7 +19,7 @@ import java.util.Map;
  * Giỏ hàng: /cart
  *
  * GET  → hiển thị giỏ
- * POST → action = add | update | remove | clear
+ * POST → action = add | update | remove | clear (theo biến thể variantId)
  *
  * Sau mỗi POST đều redirect về /cart (mô hình PRG: Post → Redirect → Get)
  * để F5 không bị gửi lại form.
@@ -27,21 +27,20 @@ import java.util.Map;
 @WebServlet("/cart")
 public class CartServlet extends HttpServlet {
 
-    private final ProductDAO productDAO = new ProductDAO();
+    private final VariantDAO variantDAO = new VariantDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
         HttpSession session = req.getSession();
-        Map<Integer, Integer> cart = CartUtil.getCart(session);
-        List<CartLine> lines = CartUtil.getLines(cart, productDAO);
+        Map<String, Integer> cart = CartUtil.getCart(session);
+        List<CartLine> lines = CartUtil.getLines(cart, variantDAO);
         int subtotal = CartUtil.subtotal(lines);
 
         req.setAttribute("lines", lines);
         req.setAttribute("subtotal", subtotal);
-        req.setAttribute("shippingFee", CartUtil.shippingFee(subtotal));
-        req.setAttribute("total", subtotal + CartUtil.shippingFee(subtotal));
+        req.setAttribute("total", subtotal);
         req.getRequestDispatcher("/WEB-INF/views/cart.jsp").forward(req, resp);
     }
 
@@ -50,30 +49,31 @@ public class CartServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String action = req.getParameter("action");
-        int productId = Integer.parseInt(req.getParameter("productId") == null ? "0" : req.getParameter("productId"));
-        Map<Integer, Integer> cart = CartUtil.getCart(req.getSession());
+        String variantId = req.getParameter("variantId") == null
+                ? "" : req.getParameter("variantId").trim();
+        Map<String, Integer> cart = CartUtil.getCart(req.getSession());
 
         if ("add".equals(action)) {
-            Product product = productDAO.findById(productId);
+            Variant variant = variantDAO.findByVariantId(variantId);
             int quantity = Math.max(1, parseInt(req.getParameter("quantity")));
-            if (product != null && product.isActive() && !product.isDeleted() && product.getStock() > 0) {
-                int current = cart.getOrDefault(productId, 0);
-                int newQty = Math.min(current + quantity, product.getStock());
-                cart.put(productId, newQty);
-                req.getSession().setAttribute("message", "Đã thêm \"" + product.getName() + "\" vào giỏ hàng.");
+            if (variant != null && variant.isActive() && !variant.isOutOfStock()) {
+                int current = cart.getOrDefault(variantId, 0);
+                cart.put(variantId, current + quantity);
+                req.getSession().setAttribute("message",
+                        "Đã thêm \"" + variant.getGoodName() + "\" vào giỏ hàng.");
             } else {
                 req.getSession().setAttribute("error", "Sản phẩm không còn được bán hoặc đã hết hàng.");
             }
         } else if ("update".equals(action)) {
             int quantity = parseInt(req.getParameter("quantity"));
-            Product product = productDAO.findById(productId);
-            if (product != null && product.isActive() && !product.isDeleted() && quantity > 0) {
-                cart.put(productId, Math.min(quantity, product.getStock()));
+            Variant variant = variantDAO.findByVariantId(variantId);
+            if (variant != null && variant.isActive() && !variant.isOutOfStock() && quantity > 0) {
+                cart.put(variantId, quantity);
             } else {
-                cart.remove(productId);
+                cart.remove(variantId);
             }
         } else if ("remove".equals(action)) {
-            cart.remove(productId);
+            cart.remove(variantId);
             req.getSession().setAttribute("message", "Đã xoá sản phẩm khỏi giỏ hàng.");
         } else if ("clear".equals(action)) {
             cart.clear();
@@ -84,8 +84,8 @@ public class CartServlet extends HttpServlet {
 
     private int parseInt(String value) {
         try {
-            return Integer.parseInt(value);
-        } catch (Exception e) {
+            return Integer.parseInt(value == null ? "0" : value.trim());
+        } catch (NumberFormatException e) {
             return 0;
         }
     }

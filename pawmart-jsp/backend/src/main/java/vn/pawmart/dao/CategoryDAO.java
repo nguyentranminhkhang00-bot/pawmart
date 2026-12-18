@@ -11,27 +11,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Truy vấn bảng categories.
- * Mỗi hàm mở connection, chạy SQL, đóng connection (try-with-resources).
+ * Truy vấn bảng Categories (SQL Server).
  */
 public class CategoryDAO {
 
+    private static final String BASE =
+            "SELECT CategoryID, CategoryName, Description FROM Categories";
+
     public List<Category> findAll() {
-        String sql = "SELECT id, name, pet_type, icon, sort_order FROM categories ORDER BY sort_order";
         List<Category> list = new ArrayList<>();
 
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
+             PreparedStatement ps = conn.prepareStatement(BASE + " ORDER BY CategoryID");
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                Category c = new Category();
-                c.setId(rs.getInt("id"));
-                c.setName(rs.getString("name"));
-                c.setPetType(rs.getString("pet_type"));
-                c.setIcon(rs.getString("icon"));
-                c.setSortOrder(rs.getInt("sort_order"));
-                list.add(c);
+                list.add(mapCategory(rs));
             }
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi lấy danh mục", e);
@@ -39,27 +34,24 @@ public class CategoryDAO {
         return list;
     }
 
-    public Category findById(int id) {
-        String sql = "SELECT id, name, pet_type, icon, sort_order FROM categories WHERE id = ?";
-
+    public Category findById(String id) {
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(BASE + " WHERE CategoryID = ?")) {
 
-            ps.setInt(1, id);
+            ps.setString(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    Category c = new Category();
-                    c.setId(rs.getInt("id"));
-                    c.setName(rs.getString("name"));
-                    c.setPetType(rs.getString("pet_type"));
-                    c.setIcon(rs.getString("icon"));
-                    c.setSortOrder(rs.getInt("sort_order"));
-                    return c;
-                }
+                return rs.next() ? mapCategory(rs) : null;
             }
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi lấy danh mục id=" + id, e);
         }
-        return null;
+    }
+
+    private Category mapCategory(ResultSet rs) throws SQLException {
+        Category c = new Category();
+        c.setId(rs.getString("CategoryID"));
+        c.setName(rs.getString("CategoryName"));
+        c.setDescription(rs.getString("Description"));
+        return c;
     }
 }

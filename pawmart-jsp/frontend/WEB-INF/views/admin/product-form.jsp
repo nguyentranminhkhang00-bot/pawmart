@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${product.id > 0 ? 'Sửa' : 'Thêm'} sản phẩm — PawMart</title>
+    <title>${not empty product.id ? 'Sửa' : 'Thêm'} sản phẩm — PawMart</title>
     <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
@@ -18,10 +18,10 @@
 <main class="container page">
     <nav class="breadcrumb">
         <a href="${ctx}/admin/products">Quản lý sản phẩm</a> /
-        <span>${product.id > 0 ? 'Sửa sản phẩm' : 'Thêm sản phẩm'}</span>
+        <span>${not empty product.id ? 'Sửa sản phẩm' : 'Thêm sản phẩm'}</span>
     </nav>
 
-    <h1>${product.id > 0 ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới'}</h1>
+    <h1>${not empty product.id ? 'Sửa sản phẩm' : 'Thêm sản phẩm mới'}</h1>
 
     <c:if test="${not empty error}">
         <div class="alert alert-error"><c:out value="${error}"/></div>
@@ -48,55 +48,14 @@
         </label>
 
         <label>
-            Loại thú cưng
-            <select name="petType">
-                <option value="ALL" ${product.petType == 'ALL' ? 'selected' : ''}>Tất cả</option>
-                <option value="DOG" ${product.petType == 'DOG' ? 'selected' : ''}>Chó</option>
-                <option value="CAT" ${product.petType == 'CAT' ? 'selected' : ''}>Mèo</option>
-            </select>
-        </label>
-
-        <label>
-            Thương hiệu
-            <input type="text" name="brand" value="${fn:escapeXml(product.brand)}">
-        </label>
-
-        <label>
             Ảnh (đường dẫn trong /images)
-            <input type="text" name="image" value="${fn:escapeXml(product.image)}"
+            <input type="text" name="image" value="${fn:escapeXml(product.imageUrl)}"
                    placeholder="/images/products/p1.svg">
-        </label>
-
-        <label>
-            Giá gốc (đ) *
-            <input type="number" name="price" required min="0" step="1000"
-                   value="${product.id > 0 ? product.price : ''}">
-        </label>
-
-        <label>
-            Giá khuyến mãi (đ)
-            <input type="number" name="salePrice" min="0" step="1000"
-                   value="${not empty product.salePrice ? product.salePrice : ''}">
-        </label>
-
-        <label>
-            Tồn kho
-            <input type="number" name="stock" min="0" value="${product.stock}">
         </label>
 
         <label class="full">
             Mô tả
             <textarea name="description" rows="4"><c:out value="${product.description}"/></textarea>
-        </label>
-
-        <label class="checkbox">
-            <input type="checkbox" name="active" value="true" ${product.active ? 'checked' : ''}>
-            Đang bán
-        </label>
-
-        <label class="checkbox">
-            <input type="checkbox" name="featured" value="true" ${product.featured ? 'checked' : ''}>
-            Sản phẩm nổi bật (hiện ở trang chủ)
         </label>
 
         <div class="full form-actions">

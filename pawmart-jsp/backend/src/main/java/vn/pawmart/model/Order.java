@@ -3,31 +3,26 @@ package vn.pawmart.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Đơn hàng (bảng orders) + danh sách sản phẩm trong đơn (order_items).
- */
 public class Order {
 
-    private int id;
-    private String code;
-    private int userId;
-    private String receiverName;
-    private String phone;
-    private String address;
-    private String note;
+    private String orderCode;
+    private String customerId;
+    private String customerName;
+    private String customerPhone;
+    private String shippingAddress;
     private int subtotal;
-    private int shippingFee;
-    private String voucherCode;    // mã giảm giá đã dùng, null nếu không dùng
-    private int discountAmount;    // số tiền mã giảm giá trừ đi
-    private int pointsUsed;        // điểm đã tiêu ở đơn này (1 điểm = 1.000đ)
+    private String discountId;
+    private String discountCodeSnapshot;
+    private String discountNameSnapshot;
+    private int discountAmount;
     private int total;
-    private String status;        // PENDING, CONFIRMED, SHIPPING, COMPLETED, CANCELLED
-    private String paymentMethod; // COD hoặc BANK_TRANSFER
+    private String status;
+    private String note;
+    private String paymentMethod;
     private String createdAt;
-    private String updatedAt;     // lần đổi trạng thái gần nhất
+    private String updatedAt;
     private List<OrderItem> items = new ArrayList<>();
 
-    /** Nhãn tiếng Việt để hiển thị trên JSP. */
     public String getStatusLabel() {
         switch (status == null ? "" : status) {
             case "PENDING":    return "Chờ xác nhận";
@@ -40,63 +35,47 @@ public class Order {
     }
 
     public String getPaymentLabel() {
-        return "BANK_TRANSFER".equals(paymentMethod) ? "Chuyển khoản" : "Thanh toán khi nhận hàng";
+        return "BANK".equals(paymentMethod) ? "Chuyển khoản" : "Thanh toán khi nhận hàng";
     }
 
-    public int getId() {
-        return id;
+    public String getOrderCode() {
+        return orderCode;
     }
 
-    public void setId(int id) {
-        this.id = id;
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
     }
 
-    public String getCode() {
-        return code;
+    public String getCustomerId() {
+        return customerId;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
     }
 
-    public int getUserId() {
-        return userId;
+    public String getCustomerName() {
+        return customerName;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public void setCustomerName(String customerName) {
+        this.customerName = customerName;
     }
 
-    public String getReceiverName() {
-        return receiverName;
+    public String getCustomerPhone() {
+        return customerPhone;
     }
 
-    public void setReceiverName(String receiverName) {
-        this.receiverName = receiverName;
+    public void setCustomerPhone(String customerPhone) {
+        this.customerPhone = customerPhone;
     }
 
-    public String getPhone() {
-        return phone;
+    public String getShippingAddress() {
+        return shippingAddress;
     }
 
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getNote() {
-        return note;
-    }
-
-    public void setNote(String note) {
-        this.note = note;
+    public void setShippingAddress(String shippingAddress) {
+        this.shippingAddress = shippingAddress;
     }
 
     public int getSubtotal() {
@@ -107,20 +86,28 @@ public class Order {
         this.subtotal = subtotal;
     }
 
-    public int getShippingFee() {
-        return shippingFee;
+    public String getDiscountId() {
+        return discountId;
     }
 
-    public void setShippingFee(int shippingFee) {
-        this.shippingFee = shippingFee;
+    public void setDiscountId(String discountId) {
+        this.discountId = discountId;
     }
 
-    public String getVoucherCode() {
-        return voucherCode;
+    public String getDiscountCodeSnapshot() {
+        return discountCodeSnapshot;
     }
 
-    public void setVoucherCode(String voucherCode) {
-        this.voucherCode = voucherCode;
+    public void setDiscountCodeSnapshot(String discountCodeSnapshot) {
+        this.discountCodeSnapshot = discountCodeSnapshot;
+    }
+
+    public String getDiscountNameSnapshot() {
+        return discountNameSnapshot;
+    }
+
+    public void setDiscountNameSnapshot(String discountNameSnapshot) {
+        this.discountNameSnapshot = discountNameSnapshot;
     }
 
     public int getDiscountAmount() {
@@ -129,14 +116,6 @@ public class Order {
 
     public void setDiscountAmount(int discountAmount) {
         this.discountAmount = discountAmount;
-    }
-
-    public int getPointsUsed() {
-        return pointsUsed;
-    }
-
-    public void setPointsUsed(int pointsUsed) {
-        this.pointsUsed = pointsUsed;
     }
 
     public int getTotal() {
@@ -153,6 +132,14 @@ public class Order {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     public String getPaymentMethod() {

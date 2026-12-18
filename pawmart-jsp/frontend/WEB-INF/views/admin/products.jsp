@@ -40,7 +40,6 @@
             <th>Sản phẩm</th>
             <th>Danh mục</th>
             <th>Giá bán</th>
-            <th>Kho</th>
             <th>Trạng thái</th>
             <th>Thao tác</th>
         </tr>
@@ -49,20 +48,15 @@
         <c:forEach var="p" items="${products}">
             <tr class="${p.deleted ? 'row-deleted' : ''}">
                 <td class="cell-product">
-                    <img src="${ctx}${p.image}" alt="">
+                    <img src="${ctx}${p.imageUrl}" alt="">
                     <div>
                         <strong><c:out value="${p.name}"/></strong>
-                        <span class="hint"><c:out value="${p.brand}"/></span>
                     </div>
                 </td>
                 <td><c:out value="${p.categoryName}"/></td>
                 <td>
-                    <strong><fmt:formatNumber value="${p.effectivePrice}" type="number"/>đ</strong>
-                    <c:if test="${p.onSale}">
-                        <span class="price-old"><fmt:formatNumber value="${p.price}" type="number"/>đ</span>
-                    </c:if>
+                    <strong><fmt:formatNumber value="${p.price}" type="number"/>đ</strong>
                 </td>
-                <td>${p.stock}</td>
                 <td>
                     <c:choose>
                         <c:when test="${p.deleted}">

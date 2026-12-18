@@ -84,6 +84,17 @@
                     <warSourceDirectory>${project.basedir}/frontend</warSourceDirectory>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.tomcat.maven</groupId>
+                <artifactId>tomcat7-maven-plugin</artifactId>
+                <version>2.2</version>
+                <configuration>
+                    <port>8080</port>
+                    <path>/</path>
+                    <!-- JSP/CSS/JS/nhan nam trong frontend/ (khac voi warSourceDirectory cua maven-war-plugin) -->
+                    <warSourceDirectory>${project.basedir}/frontend</warSourceDirectory>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

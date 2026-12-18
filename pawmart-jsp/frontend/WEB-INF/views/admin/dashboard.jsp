@@ -153,9 +153,9 @@
                         <tbody>
                         <c:forEach var="order" items="${recentOrders}">
                             <tr>
-                                <td><a class="link-brand" href="${ctx}/orders?code=${order.code}">
-                                    <c:out value="${order.code}"/></a></td>
-                                <td><c:out value="${order.receiverName}"/></td>
+                                <td><a class="link-brand" href="${ctx}/orders?code=${order.orderCode}">
+                                    <c:out value="${order.orderCode}"/></a></td>
+                                <td><c:out value="${order.customerName}"/></td>
                                 <td><fmt:formatNumber value="${order.total}" type="number"/>đ</td>
                                 <td><span class="status-pill status-${order.status}">${order.statusLabel}</span></td>
                             </tr>
@@ -181,7 +181,7 @@
         </section>
 
         <section class="card">
-            <h3>Top 5 sản phẩm bán chạy</h3>
+            <h3>Sản phẩm mới thêm</h3>
             <c:choose>
                 <c:when test="${empty topProducts}">
                     <p class="hint">Chưa có sản phẩm nào.</p>
@@ -189,7 +189,7 @@
                 <c:otherwise>
                     <table class="table table-sm">
                         <thead>
-                        <tr><th>Sản phẩm</th><th>Danh mục</th><th>Đã bán</th><th>Kho</th></tr>
+                        <tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá</th></tr>
                         </thead>
                         <tbody>
                         <c:forEach var="p" items="${topProducts}">
@@ -203,8 +203,7 @@
                                     </c:if>
                                 </td>
                                 <td><c:out value="${p.categoryName}"/></td>
-                                <td><strong>${p.soldCount}</strong></td>
-                                <td>${p.stock}</td>
+                                <td><fmt:formatNumber value="${p.price}" type="number"/>đ</td>
                             </tr>
                         </c:forEach>
                         </tbody>

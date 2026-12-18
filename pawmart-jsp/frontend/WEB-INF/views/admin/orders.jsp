@@ -52,13 +52,13 @@
                 <c:forEach var="order" items="${orders}">
                     <tr>
                         <td>
-                            <a class="link-brand" href="${ctx}/orders?code=${order.code}">
-                                <c:out value="${order.code}"/>
+                            <a class="link-brand" href="${ctx}/orders?code=${order.orderCode}">
+                                <c:out value="${order.orderCode}"/>
                             </a>
                         </td>
                         <td>
-                            <strong><c:out value="${order.receiverName}"/></strong><br>
-                            <span class="hint"><c:out value="${order.phone}"/></span>
+                            <strong><c:out value="${order.customerName}"/></strong><br>
+                            <span class="hint"><c:out value="${order.customerPhone}"/></span>
                         </td>
                         <td>
                             ${order.createdAt}
@@ -74,7 +74,7 @@
                             <c:choose>
                                 <c:when test="${order.status == 'PENDING'}">
                                     <form class="status-form" method="post" action="${ctx}/admin/order-status">
-                                        <input type="hidden" name="id" value="${order.id}">
+                                        <input type="hidden" name="code" value="${order.orderCode}">
                                         <select name="status">
                                             <option value="CONFIRMED">Đã xác nhận</option>
                                             <option value="CANCELLED">Huỷ đơn</option>
@@ -84,7 +84,7 @@
                                 </c:when>
                                 <c:when test="${order.status == 'CONFIRMED'}">
                                     <form class="status-form" method="post" action="${ctx}/admin/order-status">
-                                        <input type="hidden" name="id" value="${order.id}">
+                                        <input type="hidden" name="code" value="${order.orderCode}">
                                         <select name="status">
                                             <option value="SHIPPING">Đang giao hàng</option>
                                         </select>
@@ -93,7 +93,7 @@
                                 </c:when>
                                 <c:when test="${order.status == 'SHIPPING'}">
                                     <form class="status-form" method="post" action="${ctx}/admin/order-status">
-                                        <input type="hidden" name="id" value="${order.id}">
+                                        <input type="hidden" name="code" value="${order.orderCode}">
                                         <select name="status">
                                             <option value="COMPLETED">Hoàn thành</option>
                                         </select>

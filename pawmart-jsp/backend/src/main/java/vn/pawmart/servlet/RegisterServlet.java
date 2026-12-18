@@ -64,7 +64,7 @@ public class RegisterServlet extends HttpServlet {
         user.setPhone(phone);
         user.setPasswordHash(PasswordUtil.hash(password));
         user.setRole("CUSTOMER");
-        userDAO.insert(user);
+        userDAO.register(user);
 
         // Đăng nhập luôn sau khi đăng ký
         User saved = userDAO.findByEmail(email);

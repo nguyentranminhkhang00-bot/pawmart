@@ -2,7 +2,6 @@ package vn.pawmart.servlet.admin;
 
 import vn.pawmart.dao.VoucherDAO;
 import vn.pawmart.model.Voucher;
-import vn.pawmart.util.WebUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -34,9 +33,9 @@ public class AdminVoucherServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        int editId = WebUtil.parseInt(req.getParameter("editId"), 0);
+        String editId = req.getParameter("editId") == null ? "" : req.getParameter("editId").trim();
         Voucher editing = null;
-        if (editId > 0) {
+        if (!editId.isEmpty()) {
             editing = voucherDAO.findById(editId);
             if (editing == null) {
                 req.setAttribute("error", "Không tìm thấy mã giảm giá cần sửa.");
@@ -51,10 +50,10 @@ public class AdminVoucherServlet extends HttpServlet {
 
         String action = req.getParameter("action");
         if ("toggle".equals(action)) {
-            int id = WebUtil.parseInt(req.getParameter("id"), 0);
+            String voucherId = req.getParameter("id") == null ? "" : req.getParameter("id").trim();
             boolean active = "true".equals(req.getParameter("active"));
-            if (id > 0) {
-                voucherDAO.setActive(id, active);
+            if (!voucherId.isEmpty()) {
+                voucherDAO.setActive(voucherId, active);
                 req.getSession().setAttribute("message",
                         active ? "Đã bật mã giảm giá." : "Đã tắt mã giảm giá.");
             }
@@ -69,7 +68,7 @@ public class AdminVoucherServlet extends HttpServlet {
     private void saveVoucher(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        int id = WebUtil.parseInt(req.getParameter("id"), 0);
+        String voucherId = req.getParameter("id") == null ? "" : req.getParameter("id").trim();
         String code = trim(req.getParameter("code")).toUpperCase();
         String name = trim(req.getParameter("name"));
         String type = trim(req.getParameter("discountType")).toUpperCase();
@@ -155,20 +154,19 @@ public class AdminVoucherServlet extends HttpServlet {
             error = "Ngày bắt đầu phải trước hoặc bằng ngày kết thúc.";
         } else {
             Voucher sameCode = voucherDAO.findByCode(code);
-            if (sameCode != null && sameCode.getId() != id) {
+            if (sameCode != null && !voucherId.equals(sameCode.getId())) {
                 error = "Mã " + code + " đã tồn tại, đổi mã khác nhé.";
-            } else if (id > 0 && voucherDAO.findById(id) == null) {
+            } else if (!voucherId.isEmpty() && voucherDAO.findById(voucherId) == null) {
                 error = "Mã giảm giá cần sửa không tồn tại.";
             }
         }
 
         Voucher voucher = new Voucher();
-        voucher.setId(id);
+        voucher.setId(voucherId);
         voucher.setCode(code);
         voucher.setName(name);
         voucher.setDiscountType(type);
         voucher.setDiscountValue(discountValue);
-        voucher.setDiscountPercent(TYPE_PERCENT.equals(type) ? discountValue : 0);
         voucher.setMinOrder(minOrder);
         voucher.setStartDate(startDate);
         voucher.setExpiryDate(expiryDate);
@@ -183,7 +181,7 @@ public class AdminVoucherServlet extends HttpServlet {
             return;
         }
 
-        if (id > 0) {
+        if (!voucherId.isEmpty()) {
             voucherDAO.update(voucher);
             req.getSession().setAttribute("message", "Đã cập nhật mã giảm giá " + code + ".");
         } else {

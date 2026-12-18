@@ -1,27 +1,19 @@
 package vn.pawmart.model;
 
-/**
- * Người dùng (bảng users). Mật khẩu chỉ lưu dạng băm BCrypt trong passwordHash.
- */
 public class User {
 
-    private int id;
+    private String id;
     private String fullName;
     private String email;
     private String passwordHash;
     private String phone;
-    private String role;   // CUSTOMER hoặc ADMIN
-    private int points;
+    private String role;
 
-    public boolean isAdmin() {
-        return "ADMIN".equals(role);
-    }
-
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -65,11 +57,7 @@ public class User {
         this.role = role;
     }
 
-    public int getPoints() {
-        return points;
-    }
-
-    public void setPoints(int points) {
-        this.points = points;
+    public boolean isAdmin() {
+        return "ADMIN".equals(role);
     }
 }

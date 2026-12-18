@@ -2,7 +2,6 @@ package vn.pawmart.servlet.admin;
 
 import vn.pawmart.dao.PaymentDAO;
 import vn.pawmart.model.User;
-import vn.pawmart.util.WebUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -35,10 +34,10 @@ public class AdminPaymentServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         User admin = (User) req.getSession().getAttribute("user");
-        int id = WebUtil.parseInt(req.getParameter("id"), 0);
+        String payId = req.getParameter("id") == null ? "" : req.getParameter("id").trim();
 
         if ("confirm".equals(req.getParameter("action"))) {
-            boolean ok = paymentDAO.confirmBankTransfer(id, admin.getId(), admin.getFullName());
+            boolean ok = payId.isEmpty() ? false : paymentDAO.confirmBankTransfer(payId, admin.getId());
             req.getSession().setAttribute(ok ? "message" : "error",
                     ok ? "Đã xác nhận thanh toán chuyển khoản."
                        : "Không xác nhận được: giao dịch không phải chuyển khoản đang chờ.");

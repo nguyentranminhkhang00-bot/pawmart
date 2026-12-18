@@ -1,40 +1,36 @@
 package vn.pawmart.model;
 
-/**
- * Ghi chú nội bộ của admin cho một đơn hàng (bảng order_admin_notes).
- * Chỉ thêm mới, không sửa/xoá để giữ lịch sử.
- */
 public class OrderAdminNote {
 
-    private int id;
-    private int orderId;
-    private int adminId;
+    private long id;
+    private String orderCode;
+    private String managerId;
     private String adminName;
     private String content;
     private String createdAt;
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 
-    public int getOrderId() {
-        return orderId;
+    public String getOrderCode() {
+        return orderCode;
     }
 
-    public void setOrderId(int orderId) {
-        this.orderId = orderId;
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
     }
 
-    public int getAdminId() {
-        return adminId;
+    public String getManagerId() {
+        return managerId;
     }
 
-    public void setAdminId(int adminId) {
-        this.adminId = adminId;
+    public void setManagerId(String managerId) {
+        this.managerId = managerId;
     }
 
     public String getAdminName() {

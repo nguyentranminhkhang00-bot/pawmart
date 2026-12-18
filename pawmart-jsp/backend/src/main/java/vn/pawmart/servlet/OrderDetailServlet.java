@@ -41,18 +41,18 @@ public class OrderDetailServlet extends HttpServlet {
             return;
         }
 
-        if (order.getUserId() != user.getId() && !user.isAdmin()) {
+        if (!order.getCustomerId().equals(user.getId()) && !user.isAdmin()) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Bạn không có quyền xem đơn hàng này");
             return;
         }
 
         req.setAttribute("order", order);
-        req.setAttribute("payment", paymentDAO.findByOrderId(order.getId()));
+        req.setAttribute("payment", paymentDAO.findByOrderCode(order.getOrderCode()));
         req.setAttribute("justCreated", "1".equals(req.getParameter("success")));
 
         // Ghi chú nội bộ chỉ dành cho admin, khách không được thấy.
         if (user.isAdmin()) {
-            req.setAttribute("notes", orderNoteDAO.findByOrderId(order.getId()));
+            req.setAttribute("notes", orderNoteDAO.findByOrderCode(order.getOrderCode()));
         }
 
         req.getRequestDispatcher("/WEB-INF/views/order-detail.jsp").forward(req, resp);

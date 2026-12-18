@@ -1,24 +1,17 @@
 package vn.pawmart.model;
 
-/**
- * Một lần thanh toán của đơn hàng (bảng payments).
- * Hiện mỗi đơn tạo 1 bản ghi PENDING; admin xác nhận thủ công với chuyển khoản ngân hàng.
- */
 public class Payment {
 
-    private int id;
-    private int orderId;
+    private String id;
     private String orderCode;
-    private String paymentMethod; // COD hoặc BANK_TRANSFER
+    private String paymentMethod; // COD hoặc BANK
     private int amount;
-    private String status;        // PENDING, PAID
-    private String paidAt;        // thời điểm xác nhận thanh toán
-    private int confirmedById;
-    private String confirmedBy;   // tên admin xác nhận
-    private String createdAt;
+    private String status;        // PAID, PENDING, FAILED
+    private String paidAt;
+    private String confirmedBy;
 
     public String getMethodLabel() {
-        return "BANK_TRANSFER".equals(paymentMethod) ? "Chuyển khoản ngân hàng" : "Thanh toán khi nhận hàng (COD)";
+        return "BANK".equals(paymentMethod) ? "Chuyển khoản ngân hàng" : "Thanh toán khi nhận hàng (COD)";
     }
 
     public String getStatusLabel() {
@@ -28,34 +21,23 @@ public class Payment {
         if ("FAILED".equals(status)) {
             return "Thất bại";
         }
-        if ("REFUNDED".equals(status)) {
-            return "Đã hoàn tiền";
-        }
         return "Chờ thanh toán";
     }
 
     public boolean isBankTransfer() {
-        return "BANK_TRANSFER".equals(paymentMethod);
+        return "BANK".equals(paymentMethod);
     }
 
     public boolean isPending() {
         return "PENDING".equals(status);
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
-    }
-
-    public int getOrderId() {
-        return orderId;
-    }
-
-    public void setOrderId(int orderId) {
-        this.orderId = orderId;
     }
 
     public String getOrderCode() {
@@ -98,27 +80,11 @@ public class Payment {
         this.paidAt = paidAt;
     }
 
-    public int getConfirmedById() {
-        return confirmedById;
-    }
-
-    public void setConfirmedById(int confirmedById) {
-        this.confirmedById = confirmedById;
-    }
-
     public String getConfirmedBy() {
         return confirmedBy;
     }
 
     public void setConfirmedBy(String confirmedBy) {
         this.confirmedBy = confirmedBy;
-    }
-
-    public String getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(String createdAt) {
-        this.createdAt = createdAt;
     }
 }

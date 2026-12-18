@@ -30,14 +30,7 @@ public class AccountServlet extends HttpServlet {
             throws ServletException, IOException {
 
         User user = (User) req.getSession().getAttribute("user");
-        // Đọc lại user từ DB để điểm/role trong session luôn khớp DB
-        // (ví dụ sau khi đơn bị huỷ hoàn điểm hoặc admin vừa xử lý đơn).
-        User freshUser = userDAO.findById(user.getId());
-        if (freshUser != null) {
-            user = freshUser;
-            req.getSession().setAttribute("user", user);
-        }
-        req.setAttribute("orders", orderDAO.findByUser(user.getId()));
+        req.setAttribute("orders", orderDAO.findByCustomer(user.getId()));
         req.setAttribute("addresses", addressDAO.findByUser(user.getId()));
         req.getRequestDispatcher("/WEB-INF/views/account.jsp").forward(req, resp);
     }

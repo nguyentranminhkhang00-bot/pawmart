@@ -2,6 +2,7 @@ package vn.pawmart.filter;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -37,5 +38,15 @@ public class AuthFilter implements Filter {
             next += "?" + req.getQueryString();
         }
         resp.sendRedirect(req.getContextPath() + "/login?next=" + java.net.URLEncoder.encode(next, "UTF-8"));
+    }
+
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+        // Không cần khởi tạo
+    }
+
+    @Override
+    public void destroy() {
+        // Không cần cleanup
     }
 }

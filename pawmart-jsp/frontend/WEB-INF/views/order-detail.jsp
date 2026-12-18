@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Đơn hàng <c:out value="${order.code}"/> — PawMart</title>
+    <title>Đơn hàng <c:out value="${order.orderCode}"/> — PawMart</title>
     <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
@@ -26,7 +26,7 @@
     </c:if>
 
     <div class="page-head">
-        <h1>Đơn hàng <c:out value="${order.code}"/></h1>
+        <h1>Đơn hàng <c:out value="${order.orderCode}"/></h1>
         <p>Đặt lúc ${order.createdAt}<c:if test="${not empty order.updatedAt && order.updatedAt != order.createdAt}"> · Cập nhật gần nhất: ${order.updatedAt}</c:if></p>
     </div>
 
@@ -50,9 +50,9 @@
 
             <div class="card">
                 <h3>Thông tin giao hàng</h3>
-                <p><strong>Người nhận:</strong> <c:out value="${order.receiverName}"/></p>
-                <p><strong>Điện thoại:</strong> <c:out value="${order.phone}"/></p>
-                <p><strong>Địa chỉ:</strong> <c:out value="${order.address}"/></p>
+                <p><strong>Người nhận:</strong> <c:out value="${order.customerName}"/></p>
+                <p><strong>Điện thoại:</strong> <c:out value="${order.customerPhone}"/></p>
+                <p><strong>Địa chỉ:</strong> <c:out value="${order.shippingAddress}"/></p>
                 <c:if test="${not empty order.note}">
                     <p><strong>Ghi chú:</strong> <c:out value="${order.note}"/></p>
                 </c:if>
@@ -85,7 +85,7 @@
                 </c:choose>
             </div>
 
-            <c:if test="${order.paymentMethod == 'BANK_TRANSFER' && (empty payment || payment.pending)}">
+            <c:if test="${order.paymentMethod == 'BANK' && (empty payment || payment.pending)}">
                 <div class="card bank-box">
                     <h3>🏦 Thông tin chuyển khoản</h3>
                     <p><strong>Ngân hàng:</strong> MB Bank</p>
@@ -94,8 +94,8 @@
                     <p><strong>Chủ tài khoản:</strong> PAWMART</p>
                     <p><strong>Số tiền:</strong> <fmt:formatNumber value="${order.total}" type="number"/>đ
                         <button type="button" class="btn btn-outline btn-sm copy-btn" data-copy="${order.total}">Sao chép</button></p>
-                    <p><strong>Nội dung chuyển khoản:</strong> <c:out value="${order.code}"/>
-                        <button type="button" class="btn btn-outline btn-sm copy-btn" data-copy="${order.code}">Sao chép</button></p>
+                    <p><strong>Nội dung chuyển khoản:</strong> <c:out value="${order.orderCode}"/>
+                        <button type="button" class="btn btn-outline btn-sm copy-btn" data-copy="${order.orderCode}">Sao chép</button></p>
                     <p class="hint">Chuyển đúng số tiền và nội dung mã đơn. Shop đối chiếu giao dịch rồi xác nhận đơn
                         (quy trình thủ công phía shop — đồ án chưa kết nối cổng thanh toán tự động).</p>
                 </div>
@@ -124,8 +124,7 @@
                         </c:otherwise>
                     </c:choose>
                     <form method="post" action="${ctx}/admin/order-note" class="stack note-form">
-                        <input type="hidden" name="orderId" value="${order.id}">
-                        <input type="hidden" name="code" value="${order.code}">
+                        <input type="hidden" name="code" value="${order.orderCode}">
                         <label>
                             Thêm ghi chú mới
                             <textarea name="content" rows="3" required maxlength="2000"
@@ -146,8 +145,7 @@
                 <c:choose>
                     <c:when test="${order.status == 'PENDING' || order.status == 'CONFIRMED' || order.status == 'SHIPPING'}">
                         <form class="status-form admin-status-form" method="post" action="${ctx}/admin/order-status">
-                            <input type="hidden" name="id" value="${order.id}">
-                            <input type="hidden" name="code" value="${order.code}">
+                            <input type="hidden" name="code" value="${order.orderCode}">
                             <label>
                                 Chuyển trạng thái
                                 <select name="status">
@@ -172,10 +170,10 @@
                 </c:choose>
             </c:if>
 
-            <c:if test="${order.status == 'PENDING' && order.userId == sessionScope.user.id}">
+            <c:if test="${order.status == 'PENDING' && order.customerId == sessionScope.user.id}">
                 <form method="post" action="${ctx}/order-cancel"
-                      onsubmit="return confirm('Bạn chắc chắn muốn huỷ đơn hàng ${order.code}?');">
-                    <input type="hidden" name="code" value="${order.code}">
+                      onsubmit="return confirm('Bạn chắc chắn muốn huỷ đơn hàng ${order.orderCode}?');">
+                    <input type="hidden" name="code" value="${order.orderCode}">
                     <button class="btn btn-outline btn-block" type="submit">Huỷ đơn hàng</button>
                 </form>
                 <p class="hint">Bạn có thể tự huỷ khi đơn còn "Chờ xác nhận".</p>
@@ -187,25 +185,10 @@
             </div>
             <c:if test="${order.discountAmount > 0}">
                 <div class="summary-row discount-row">
-                    <span>Mã <c:out value="${order.voucherCode}"/> giảm</span>
+                    <span>Mã <c:out value="${order.discountCodeSnapshot}"/> giảm</span>
                     <strong>−<fmt:formatNumber value="${order.discountAmount}" type="number"/>đ</strong>
                 </div>
             </c:if>
-            <c:if test="${order.pointsUsed > 0}">
-                <div class="summary-row discount-row">
-                    <span>Điểm đã dùng (${order.pointsUsed} điểm)</span>
-                    <strong>−<fmt:formatNumber value="${order.pointsUsed * 1000}" type="number"/>đ</strong>
-                </div>
-            </c:if>
-            <div class="summary-row">
-                <span>Phí giao hàng</span>
-                <strong>
-                    <c:choose>
-                        <c:when test="${order.shippingFee == 0}">Miễn phí</c:when>
-                        <c:otherwise><fmt:formatNumber value="${order.shippingFee}" type="number"/>đ</c:otherwise>
-                    </c:choose>
-                </strong>
-            </div>
             <div class="summary-total">
                 <span>Tổng cộng</span>
                 <strong><fmt:formatNumber value="${order.total}" type="number"/>đ</strong>

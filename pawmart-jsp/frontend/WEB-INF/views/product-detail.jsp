@@ -23,48 +23,60 @@
 
     <div class="detail-grid">
         <div class="detail-image">
-            <img src="${ctx}${product.image}" alt="<c:out value='${product.name}'/>">
+            <img src="${ctx}${product.imageUrl}" alt="<c:out value='${product.name}'/>">
         </div>
 
         <div class="detail-info">
-            <span class="product-brand"><c:out value="${product.brand}"/></span>
             <h1><c:out value="${product.name}"/></h1>
 
             <div class="detail-price">
-                <span class="price price-lg"><fmt:formatNumber value="${product.effectivePrice}" type="number"/>đ</span>
-                <c:if test="${product.onSale}">
-                    <span class="price-old"><fmt:formatNumber value="${product.price}" type="number"/>đ</span>
-                    <span class="badge-sale">-${product.discountPercent}%</span>
-                </c:if>
+                <span class="price price-lg"><fmt:formatNumber value="${product.price}" type="number"/>đ</span>
+                <c:if test="${empty product.price}"> (giá theo phiên bản)</c:if>
             </div>
 
-            <p class="stock">
-                <c:choose>
-                    <c:when test="${product.stock > 0}">
-                        ✅ Còn hàng (<strong>${product.stock}</strong> sản phẩm)
-                    </c:when>
-                    <c:otherwise>
-                        ❌ Tạm hết hàng
-                    </c:otherwise>
-                </c:choose>
-                · Đã bán ${product.soldCount}
-            </p>
+            <c:if test="${empty variants}">
+                <p class="stock">❌ Tạm hết hàng</p>
+            </c:if>
+
+            <c:set var="firstAvailable" value=""/>
+            <c:forEach var="v" items="${variants}">
+                <c:if test="${not v.outOfStock and empty firstAvailable}">
+                    <c:set var="firstAvailable" value="${v.id}"/>
+                </c:if>
+            </c:forEach>
 
             <form method="post" action="${ctx}/cart" class="detail-buy">
                 <input type="hidden" name="action" value="add">
-                <input type="hidden" name="productId" value="${product.id}">
+
+                <c:if test="${not empty variants}">
+                    <div class="variant-list">
+                        <c:forEach var="v" items="${variants}">
+                            <label class="variant-option ${v.outOfStock ? 'out-of-stock' : ''}">
+                                <input type="radio" name="variantId" value="${v.id}"
+                                       ${v.outOfStock ? 'disabled' : ''}
+                                       ${v.id == firstAvailable ? 'checked' : ''}>
+                                <span><c:out value="${v.goodName}"/>
+                                    <c:if test="${not empty v.specLabel}"> — <c:out value="${v.specLabel}"/></c:if><br>
+                                    <small><fmt:formatNumber value="${v.price}" type="number"/>đ
+                                    ${v.outOfStock ? ' · Hết hàng' : ''}</small>
+                                </span>
+                            </label>
+                        </c:forEach>
+                    </div>
+                </c:if>
+
                 <label>
                     Số lượng
-                    <input type="number" name="quantity" value="1" min="1" max="${product.stock}">
+                    <input type="number" name="quantity" value="1" min="1">
                 </label>
-                <button class="btn btn-primary btn-lg" type="submit" ${product.stock == 0 ? 'disabled' : ''}>
+                <button class="btn btn-primary btn-lg" type="submit"
+                        ${empty variants or empty firstAvailable ? 'disabled' : ''}>
                     Thêm vào giỏ
                 </button>
             </form>
 
             <ul class="policy-list">
                 <li>🚚 Giao nhanh 2 giờ nội thành Đà Nẵng</li>
-                <li>📦 Freeship cho đơn từ 500.000đ</li>
                 <li>↩️ Đổi trả miễn phí trong 7 ngày</li>
             </ul>
         </div>

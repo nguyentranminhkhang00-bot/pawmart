@@ -11,45 +11,31 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Truy vấn bảng products.
- *
- * SELECT dùng JOIN để lấy thêm tên danh mục (category_name) cho tiện hiển thị.
- * Các hàm search/count dựng câu SQL động: chỉ thêm điều kiện khi người dùng có lọc.
+ * Truy vấn bảng Goods + GoodVariants (SQL Server, database petshop).
+ * Giá hiển thị của sản phẩm là giá thấp nhất trong các biến thể đang hoạt động.
  */
 public class ProductDAO {
 
     private static final String BASE_SELECT =
-            "SELECT p.id, p.name, p.description, p.price, p.sale_price, p.stock, p.image, p.brand, " +
-            "p.pet_type, p.category_id, p.featured, p.active, p.deleted, p.sold_count, p.created_at, c.name AS category_name " +
-            "FROM products p JOIN categories c ON c.id = p.category_id ";
+            "g.GoodID, g.CategoryID, g.GoodName, g.GoodDescript, g.ImageURL, " +
+            "g.IsDeleted, c.CategoryName AS CategoryName, " +
+            "ISNULL((SELECT MIN(v.Price) FROM GoodVariants v " +
+            "WHERE v.GoodID = g.GoodID AND v.IsActive = 1), 0) AS MinPrice " +
+            "FROM Goods g JOIN Categories c ON c.CategoryID = g.CategoryID ";
 
-    /** Lấy sản phẩm đang bán cho trang chủ (8 sản phẩm nổi bật). */
+    /** Sản phẩm "nổi bật" cho trang chủ: mới nhất (không có cột sold_count). */
     public List<Product> findFeatured(int limit) {
-        String sql = BASE_SELECT + "WHERE p.active = TRUE AND p.deleted = FALSE AND p.featured = TRUE ORDER BY p.sold_count DESC LIMIT ?";
-        return queryList(sql, List.of(limit));
+        String sql = "SELECT TOP " + limit + " " + BASE_SELECT +
+                "WHERE g.IsDeleted = 0 ORDER BY g.CreatedAt DESC";
+        return queryList(sql, List.of());
     }
 
-    /** Danh sách thương hiệu đang có sản phẩm được bán, xếp A–Z (cho mục "Thương hiệu nổi bật" ở trang chủ). */
     public List<String> findBrands() {
-        String sql = "SELECT DISTINCT brand FROM products " +
-                "WHERE active = TRUE AND deleted = FALSE AND brand IS NOT NULL AND brand <> '' ORDER BY brand";
-        List<String> brands = new ArrayList<>();
-
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                brands.add(rs.getString(1));
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException("Lỗi lấy danh sách thương hiệu", e);
-        }
-        return brands;
+        return new ArrayList<>();
     }
 
-    /** Tên mọi sản phẩm đang bán, dùng làm gợi ý tự điền (datalist) cho ô tìm kiếm. */
     public List<String> findProductNames() {
-        String sql = "SELECT name FROM products WHERE active = TRUE AND deleted = FALSE ORDER BY name";
+        String sql = "SELECT GoodName FROM Goods WHERE IsDeleted = 0 ORDER BY GoodName";
         List<String> names = new ArrayList<>();
 
         try (Connection conn = DBConnection.getConnection();
@@ -64,42 +50,33 @@ public class ProductDAO {
         return names;
     }
 
-    /** Sản phẩm cùng danh mục để gợi ý ở trang chi tiết. */
-    public List<Product> findRelated(int categoryId, int excludeId, int limit) {
-        String sql = BASE_SELECT +
-                "WHERE p.active = TRUE AND p.deleted = FALSE AND p.category_id = ? AND p.id <> ? ORDER BY p.sold_count DESC LIMIT ?";
-        return queryList(sql, List.of(categoryId, excludeId, limit));
+    public List<Product> findRelated(String categoryId, String excludeId, int limit) {
+        String sql = "SELECT TOP " + limit + " " + BASE_SELECT +
+                "WHERE g.IsDeleted = 0 AND g.CategoryID = ? AND g.GoodID <> ? ORDER BY g.CreatedAt DESC";
+        return queryList(sql, List.of(categoryId, excludeId));
     }
 
     /**
-     * Tìm kiếm + lọc + sắp xếp + phân trang cho trang /products.
-     *
-     * @param keyword    từ khoá (có thể null)
-     * @param categoryId mã danh mục (có thể null)
-     * @param petType    CAT / DOG / ALL (có thể null)
-     * @param sort       price_asc, price_desc, best_selling, newest
-     * @param offset     bỏ qua bao nhiêu dòng (page * size)
-     * @param limit      số dòng mỗi trang
+     * Tìm kiếm + lọc + sắp xếp + phân trang cho trang /products (T-SQL).
      */
-    public List<Product> search(String keyword, Integer categoryId, String petType,
+    public List<Product> search(String keyword, String categoryId, String petType,
                                 String sort, int offset, int limit) {
 
-        StringBuilder sql = new StringBuilder(BASE_SELECT + "WHERE p.active = TRUE AND p.deleted = FALSE ");
+        StringBuilder sql = new StringBuilder("SELECT " + BASE_SELECT + "WHERE g.IsDeleted = 0 ");
         List<Object> params = new ArrayList<>();
-        appendFilters(sql, params, keyword, categoryId, petType);
+        appendFilters(sql, params, keyword, categoryId);
         sql.append(orderBy(sort));
-        sql.append(" LIMIT ? OFFSET ?");
-        params.add(limit);
+        sql.append(" OFFSET ? ROWS FETCH NEXT ? ROWS ONLY");
         params.add(offset);
+        params.add(limit);
 
         return queryList(sql.toString(), params);
     }
 
-    /** Đếm tổng số sản phẩm khớp bộ lọc, dùng để tính số trang. */
-    public int count(String keyword, Integer categoryId, String petType) {
-        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM products p WHERE p.active = TRUE AND p.deleted = FALSE ");
+    public int count(String keyword, String categoryId, String petType) {
+        StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM Goods g WHERE g.IsDeleted = 0 ");
         List<Object> params = new ArrayList<>();
-        appendFilters(sql, params, keyword, categoryId, petType);
+        appendFilters(sql, params, keyword, categoryId);
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
@@ -114,52 +91,46 @@ public class ProductDAO {
         }
     }
 
-    public Product findById(int id) {
-        String sql = BASE_SELECT + "WHERE p.id = ?";
-        List<Product> list = queryList(sql, List.of(id));
+    public Product findById(String id) {
+        List<Product> list = queryList("SELECT " + BASE_SELECT + "WHERE g.GoodID = ?", List.of(id));
         return list.isEmpty() ? null : list.get(0);
     }
 
     // ------------------- Phần dành cho admin -------------------
 
-    /** Admin thấy cả sản phẩm đã ngừng bán. */
     public List<Product> adminSearch(String keyword) {
-        StringBuilder sql = new StringBuilder(BASE_SELECT + "WHERE 1 = 1 ");
+        StringBuilder sql = new StringBuilder("SELECT " + BASE_SELECT + "WHERE 1 = 1 ");
         List<Object> params = new ArrayList<>();
 
         if (keyword != null && !keyword.isBlank()) {
-            sql.append("AND p.name LIKE ? ");
+            sql.append("AND g.GoodName LIKE ? ");
             params.add("%" + keyword.trim() + "%");
         }
-        sql.append("ORDER BY p.id DESC");
+        sql.append("ORDER BY g.GoodID DESC");
 
         return queryList(sql.toString(), params);
     }
 
-    /** Số sản phẩm chưa xoá mềm (dùng cho dashboard). */
     public int countAll() {
-        return simpleCount("SELECT COUNT(*) FROM products WHERE deleted = FALSE");
+        return simpleCount("SELECT COUNT(*) FROM Goods WHERE IsDeleted = 0");
     }
 
-    /** Số sản phẩm đang trong thùng rác (đã xoá mềm). */
     public int countDeleted() {
-        return simpleCount("SELECT COUNT(*) FROM products WHERE deleted = TRUE");
+        return simpleCount("SELECT COUNT(*) FROM Goods WHERE IsDeleted = 1");
     }
 
-    /** Tổng số sản phẩm kể cả đã xoá mềm. */
     public int countTotal() {
-        return simpleCount("SELECT COUNT(*) FROM products");
+        return simpleCount("SELECT COUNT(*) FROM Goods");
     }
 
-    /** Số sản phẩm chưa xoá mềm và đang mở bán. */
     public int countActiveOnSale() {
-        return simpleCount("SELECT COUNT(*) FROM products WHERE deleted = FALSE AND active = TRUE");
+        return countAll();
     }
 
-    /** Top sản phẩm bán chạy theo sold_count (chưa xoá mềm), dùng cho dashboard. */
+    /** Không có cột bán chạy trong DB petshop => lấy sản phẩm mới nhất cho dashboard. */
     public List<Product> findTopSelling(int limit) {
-        String sql = BASE_SELECT + "WHERE p.deleted = FALSE ORDER BY p.sold_count DESC, p.id DESC LIMIT ?";
-        return queryList(sql, List.of(limit));
+        String sql = "SELECT TOP " + limit + " " + BASE_SELECT + "WHERE g.IsDeleted = 0 ORDER BY g.CreatedAt DESC";
+        return queryList(sql, List.of());
     }
 
     private int simpleCount(String sql) {
@@ -173,14 +144,30 @@ public class ProductDAO {
         }
     }
 
+    public String nextGoodId() {
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT MAX(CAST(SUBSTRING(GoodID, 2, 5) AS INT)) FROM Goods");
+             ResultSet rs = ps.executeQuery()) {
+            int next = rs.next() ? rs.getInt(1) : 0;
+            return String.format("G%05d", next + 1);
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi sinh mã sản phẩm", e);
+        }
+    }
+
     public void insert(Product p) {
-        String sql = "INSERT INTO products (name, description, price, sale_price, stock, image, brand, " +
-                "pet_type, category_id, featured, active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Goods (GoodID, CategoryID, GoodName, GoodDescript, ImageURL, IsDeleted) " +
+                "VALUES (?, ?, ?, ?, ?, 0)";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            bindProduct(ps, p);
+            ps.setString(1, p.getId());
+            ps.setString(2, p.getCategoryId());
+            ps.setString(3, p.getName());
+            ps.setString(4, p.getDescription());
+            ps.setString(5, p.getImageUrl());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi thêm sản phẩm", e);
@@ -188,29 +175,32 @@ public class ProductDAO {
     }
 
     public void update(Product p) {
-        String sql = "UPDATE products SET name = ?, description = ?, price = ?, sale_price = ?, stock = ?, " +
-                "image = ?, brand = ?, pet_type = ?, category_id = ?, featured = ?, active = ? WHERE id = ?";
+        String sql = "UPDATE Goods SET GoodName = ?, GoodDescript = ?, ImageURL = ?, " +
+                "CategoryID = ?, UpdatedAt = SYSDATETIME() WHERE GoodID = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            bindProduct(ps, p);
-            ps.setInt(12, p.getId());
+            ps.setString(1, p.getName());
+            ps.setString(2, p.getDescription());
+            ps.setString(3, p.getImageUrl());
+            ps.setString(4, p.getCategoryId());
+            ps.setString(5, p.getId());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi cập nhật sản phẩm", e);
         }
     }
 
-    /** Bật/tắt bán (xoá mềm, không xoá dữ liệu để giữ lịch sử đơn hàng). */
-    public void setActive(int id, boolean active) {
-        String sql = "UPDATE products SET active = ? WHERE id = ?";
+    /** Tắt/bật = đặt IsDeleted (xoá mềm, giữ lịch sử đơn hàng). */
+    public void setActive(String goodId, boolean active) {
+        String sql = "UPDATE Goods SET IsDeleted = ?, UpdatedAt = SYSDATETIME() WHERE GoodID = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setBoolean(1, active);
-            ps.setInt(2, id);
+            ps.setInt(1, active ? 0 : 1);
+            ps.setString(2, goodId);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi đổi trạng thái sản phẩm", e);
@@ -220,19 +210,15 @@ public class ProductDAO {
     // ------------------- Hàm phụ -------------------
 
     private void appendFilters(StringBuilder sql, List<Object> params,
-                               String keyword, Integer categoryId, String petType) {
+                               String keyword, String categoryId) {
         if (keyword != null && !keyword.isBlank()) {
-            sql.append("AND (p.name LIKE ? OR p.brand LIKE ?) ");
+            sql.append("AND (g.GoodName LIKE ? OR g.GoodDescript LIKE ?) ");
             params.add("%" + keyword.trim() + "%");
             params.add("%" + keyword.trim() + "%");
         }
-        if (categoryId != null) {
-            sql.append("AND p.category_id = ? ");
+        if (categoryId != null && !categoryId.isBlank()) {
+            sql.append("AND g.CategoryID = ? ");
             params.add(categoryId);
-        }
-        if (petType != null && !"ALL".equals(petType)) {
-            sql.append("AND (p.pet_type = ? OR p.pet_type = 'ALL') ");
-            params.add(petType);
         }
     }
 
@@ -241,11 +227,10 @@ public class ProductDAO {
             sort = "";
         }
         switch (sort) {
-            case "price_asc":   return "ORDER BY p.price ASC";
-            case "price_desc":  return "ORDER BY p.price DESC";
-            case "best_selling": return "ORDER BY p.sold_count DESC";
-            case "newest":      return "ORDER BY p.created_at DESC";
-            default:            return "ORDER BY p.featured DESC, p.sold_count DESC";
+            case "price_asc":  return "ORDER BY MinPrice ASC";
+            case "price_desc": return "ORDER BY MinPrice DESC";
+            case "newest":     return "ORDER BY g.CreatedAt DESC";
+            default:           return "ORDER BY g.CreatedAt DESC";
         }
     }
 
@@ -273,45 +258,16 @@ public class ProductDAO {
         }
     }
 
-    private void bindProduct(PreparedStatement ps, Product p) throws SQLException {
-        ps.setString(1, p.getName());
-        ps.setString(2, p.getDescription());
-        ps.setInt(3, p.getPrice());
-        if (p.getSalePrice() == null) {
-            ps.setNull(4, java.sql.Types.INTEGER);
-        } else {
-            ps.setInt(4, p.getSalePrice());
-        }
-        ps.setInt(5, p.getStock());
-        ps.setString(6, p.getImage());
-        ps.setString(7, p.getBrand());
-        ps.setString(8, p.getPetType());
-        ps.setInt(9, p.getCategoryId());
-        ps.setBoolean(10, p.isFeatured());
-        ps.setBoolean(11, p.isActive());
-    }
-
     private Product mapProduct(ResultSet rs) throws SQLException {
         Product p = new Product();
-        p.setId(rs.getInt("id"));
-        p.setName(rs.getString("name"));
-        p.setDescription(rs.getString("description"));
-        p.setPrice(rs.getInt("price"));
-
-        int sale = rs.getInt("sale_price");
-        p.setSalePrice(rs.wasNull() ? null : sale);
-
-        p.setStock(rs.getInt("stock"));
-        p.setImage(rs.getString("image"));
-        p.setBrand(rs.getString("brand"));
-        p.setPetType(rs.getString("pet_type"));
-        p.setCategoryId(rs.getInt("category_id"));
-        p.setCategoryName(rs.getString("category_name"));
-        p.setFeatured(rs.getBoolean("featured"));
-        p.setActive(rs.getBoolean("active"));
-        p.setDeleted(rs.getBoolean("deleted"));
-        p.setSoldCount(rs.getInt("sold_count"));
-        p.setCreatedAt(rs.getTimestamp("created_at"));
+        p.setId(rs.getString("GoodID"));
+        p.setName(rs.getString("GoodName"));
+        p.setDescription(rs.getString("GoodDescript"));
+        p.setImageUrl(rs.getString("ImageURL"));
+        p.setPrice(rs.getInt("MinPrice"));
+        p.setCategoryId(rs.getString("CategoryID"));
+        p.setCategoryName(rs.getString("CategoryName"));
+        p.setDeleted(rs.getBoolean("IsDeleted"));
         return p;
     }
 }

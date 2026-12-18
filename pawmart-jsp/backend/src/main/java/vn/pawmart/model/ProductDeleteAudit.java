@@ -1,49 +1,45 @@
 package vn.pawmart.model;
 
-/**
- * Một dòng lịch sử xoá mềm sản phẩm (bảng product_delete_audit).
- * Lưu lại ai xoá, xoá sản phẩm nào, lúc nào và lý do (nếu có).
- */
 public class ProductDeleteAudit {
 
-    private int id;
-    private int productId;
-    private String productName;
-    private int adminId;
+    private long id;
+    private String goodId;
+    private String goodName;
+    private String managerId;
     private String adminName;
     private String details;
     private String deletedAt;
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 
-    public int getProductId() {
-        return productId;
+    public String getGoodId() {
+        return goodId;
     }
 
-    public void setProductId(int productId) {
-        this.productId = productId;
+    public void setGoodId(String goodId) {
+        this.goodId = goodId;
     }
 
-    public String getProductName() {
-        return productName;
+    public String getGoodName() {
+        return goodName;
     }
 
-    public void setProductName(String productName) {
-        this.productName = productName;
+    public void setGoodName(String goodName) {
+        this.goodName = goodName;
     }
 
-    public int getAdminId() {
-        return adminId;
+    public String getManagerId() {
+        return managerId;
     }
 
-    public void setAdminId(int adminId) {
-        this.adminId = adminId;
+    public void setManagerId(String managerId) {
+        this.managerId = managerId;
     }
 
     public String getAdminName() {

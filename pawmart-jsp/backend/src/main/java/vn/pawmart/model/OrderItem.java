@@ -1,61 +1,66 @@
 package vn.pawmart.model;
 
-/**
- * Một dòng sản phẩm trong đơn hàng (bảng order_items).
- * Lưu lại tên và giá tại thời điểm mua để sau này sản phẩm đổi giá vẫn đúng.
- */
 public class OrderItem {
 
-    private int id;
-    private int orderId;
-    private int productId;
-    private String productName;
-    private int unitPrice;
+    private long id;
+    private String orderCode;
+    private String variantId;
+    private String goodName;
+    private String variantDescription;
     private int quantity;
-    private String image;
+    private int unitPrice;
+    private int totalPrice;
 
     public int getLineTotal() {
-        return unitPrice * quantity;
+        return totalPrice;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
-    }
-
-    public int getOrderId() {
-        return orderId;
-    }
-
-    public void setOrderId(int orderId) {
-        this.orderId = orderId;
-    }
-
-    public int getProductId() {
-        return productId;
-    }
-
-    public void setProductId(int productId) {
-        this.productId = productId;
+    public String getImage() {
+        return null;
     }
 
     public String getProductName() {
-        return productName;
+        return goodName;
     }
 
-    public void setProductName(String productName) {
-        this.productName = productName;
+    public long getId() {
+        return id;
     }
 
-    public int getUnitPrice() {
-        return unitPrice;
+    public void setId(long id) {
+        this.id = id;
     }
 
-    public void setUnitPrice(int unitPrice) {
-        this.unitPrice = unitPrice;
+    public String getOrderCode() {
+        return orderCode;
+    }
+
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
+    }
+
+    public String getVariantId() {
+        return variantId;
+    }
+
+    public void setVariantId(String variantId) {
+        this.variantId = variantId;
+    }
+
+    public String getGoodName() {
+        return goodName;
+    }
+
+    public void setGoodName(String goodName) {
+        this.goodName = goodName;
+    }
+
+    public String getVariantDescription() {
+        return variantDescription;
+    }
+
+    public void setVariantDescription(String variantDescription) {
+        this.variantDescription = variantDescription;
     }
 
     public int getQuantity() {
@@ -66,11 +71,19 @@ public class OrderItem {
         this.quantity = quantity;
     }
 
-    public String getImage() {
-        return image;
+    public int getUnitPrice() {
+        return unitPrice;
     }
 
-    public void setImage(String image) {
-        this.image = image;
+    public void setUnitPrice(int unitPrice) {
+        this.unitPrice = unitPrice;
+    }
+
+    public int getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(int totalPrice) {
+        this.totalPrice = totalPrice;
     }
 }

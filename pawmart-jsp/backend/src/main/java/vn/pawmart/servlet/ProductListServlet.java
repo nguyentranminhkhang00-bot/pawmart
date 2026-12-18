@@ -33,10 +33,8 @@ public class ProductListServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String keyword = req.getParameter("q");
-        Integer categoryId = null;
-        if (req.getParameter("category") != null && !req.getParameter("category").isBlank()) {
-            categoryId = WebUtil.parseInt(req.getParameter("category"), 0);
-        }
+        String categoryId = req.getParameter("category") == null || req.getParameter("category").isBlank()
+                ? null : req.getParameter("category").trim();
 
         String petType = req.getParameter("petType");
         String sort = req.getParameter("sort");

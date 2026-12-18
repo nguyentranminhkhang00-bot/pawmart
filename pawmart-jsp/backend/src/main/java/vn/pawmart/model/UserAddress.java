@@ -1,32 +1,38 @@
 package vn.pawmart.model;
 
-/**
- * Một địa chỉ giao hàng đã lưu trong sổ địa chỉ của khách (bảng user_addresses).
- */
 public class UserAddress {
 
-    private int id;
-    private int userId;
+    private String id;
+    private String customerId;
     private String receiverName;
     private String phone;
     private String address;
     private boolean defaultAddress;
     private String createdAt;
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 
-    public int getUserId() {
-        return userId;
+    public String getCustomerId() {
+        return customerId;
     }
 
-    public void setUserId(int userId) {
-        this.userId = userId;
+    public void setCustomerId(String customerId) {
+        this.customerId = customerId;
+    }
+
+    /** Tương thích JSP cũ dùng ${addr.userId}. */
+    public String getUserId() {
+        return customerId;
+    }
+
+    public void setUserId(String userId) {
+        this.customerId = userId;
     }
 
     public String getReceiverName() {
@@ -53,7 +59,6 @@ public class UserAddress {
         this.address = address;
     }
 
-    /** EL đọc ${addr.defaultAddress} hoặc ${addr.default}. */
     public boolean isDefaultAddress() {
         return defaultAddress;
     }

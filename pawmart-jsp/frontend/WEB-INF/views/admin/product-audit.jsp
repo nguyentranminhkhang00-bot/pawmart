@@ -48,12 +48,12 @@
                     <tr>
                         <td>${a.deletedAt}</td>
                         <td>
-                            <strong><c:out value="${a.productName}"/></strong><br>
-                            <span class="hint">ID #${a.productId}</span>
+                            <strong><c:out value="${a.goodName}"/></strong><br>
+                            <span class="hint">Mã SP: <c:out value="${a.goodId}"/></span>
                         </td>
                         <td>
                             <c:out value="${a.adminName}"/><br>
-                            <span class="hint">Admin ID #${a.adminId}</span>
+                            <span class="hint">Admin: <c:out value="${a.managerId}"/></span>
                         </td>
                         <td>
                             <c:choose>

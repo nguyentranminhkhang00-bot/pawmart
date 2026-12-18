@@ -3,7 +3,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<c:set var="isEdit" value="${not empty editing && editing.id > 0}"/>
+<c:set var="isEdit" value="${not empty editing}"/>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -36,7 +36,7 @@
         </h3>
         <form method="post" action="${ctx}/admin/vouchers" class="form-grid">
             <input type="hidden" name="action" value="save">
-            <input type="hidden" name="id" value="${not empty editing ? editing.id : 0}">
+            <input type="hidden" name="id" value="${not empty editing ? editing.id : ''}">
 
             <label>
                 Mã giảm giá * (tối đa 30 ký tự)

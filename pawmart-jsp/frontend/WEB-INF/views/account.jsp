@@ -152,17 +152,17 @@
                     <tbody>
                     <c:forEach var="order" items="${orders}">
                         <tr>
-                            <td><strong><c:out value="${order.code}"/></strong></td>
+                            <td><strong><c:out value="${order.orderCode}"/></strong></td>
                             <td>${order.createdAt}</td>
                             <td>${fn:length(order.items)} sản phẩm</td>
                             <td><fmt:formatNumber value="${order.total}" type="number"/>đ</td>
                             <td><span class="status-pill status-${order.status}">${order.statusLabel}</span></td>
                             <td class="cell-actions">
-                                <a class="link-brand" href="${ctx}/orders?code=${order.code}">Chi tiết</a>
+                                <a class="link-brand" href="${ctx}/orders?code=${order.orderCode}">Chi tiết</a>
                                 <c:if test="${order.status == 'PENDING'}">
                                     <form method="post" action="${ctx}/order-cancel"
-                                          onsubmit="return confirm('Bạn chắc chắn muốn huỷ đơn hàng ${order.code}?');">
-                                        <input type="hidden" name="code" value="${order.code}">
+                                          onsubmit="return confirm('Bạn chắc chắn muốn huỷ đơn hàng ${order.orderCode}?');">
+                                        <input type="hidden" name="code" value="${order.orderCode}">
                                         <button class="link-danger" type="submit">Huỷ đơn</button>
                                     </form>
                                 </c:if>

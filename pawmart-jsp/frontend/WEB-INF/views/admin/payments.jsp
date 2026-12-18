@@ -34,7 +34,6 @@
                     <th>Phương thức</th>
                     <th>Số tiền</th>
                     <th>Trạng thái</th>
-                    <th>Tạo lúc</th>
                     <th>Xác nhận</th>
                     <th>Thao tác</th>
                 </tr>

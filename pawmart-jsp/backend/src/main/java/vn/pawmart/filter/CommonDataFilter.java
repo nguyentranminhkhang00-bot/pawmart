@@ -5,6 +5,7 @@ import vn.pawmart.dao.ProductDAO;
 
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
 import javax.servlet.ServletResponse;
@@ -26,6 +27,11 @@ public class CommonDataFilter implements Filter {
 
     private final CategoryDAO categoryDAO = new CategoryDAO();
     private final ProductDAO productDAO = new ProductDAO();
+
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+        // Khởi tạo filter
+    }
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -53,5 +59,10 @@ public class CommonDataFilter implements Filter {
         req.setAttribute("cartCount", cartCount);
 
         chain.doFilter(request, response);
+    }
+
+    @Override
+    public void destroy() {
+        // Cleanup
     }
 }

@@ -2,38 +2,25 @@ package vn.pawmart.model;
 
 import java.sql.Date;
 
-/**
- * Một mã giảm giá trong bảng vouchers.
- *
- * discountType = "PERCENT": giảm discountValue % trên tạm tính.
- * discountType = "FIXED":   giảm thẳng discountValue đồng.
- * Có thể giới hạn thêm: đơn tối thiểu, giảm tối đa, ngày bắt đầu/kết thúc,
- * tổng số lượt dùng và số lượt tối đa của mỗi khách.
- */
 public class Voucher {
 
     public static final String TYPE_PERCENT = "PERCENT";
     public static final String TYPE_FIXED = "FIXED";
 
-    private int id;
+    private String id;
     private String code;
     private String name;
     private String discountType = TYPE_PERCENT;
-    private int discountPercent;   // giữ lại để tương thích dữ liệu cũ, = discountValue khi loại PERCENT
-    private int discountValue;     // giá trị giảm: số % hoặc số tiền (đ)
-    private int minOrder;          // đơn tối thiểu để dùng mã (0 = không cần)
-    private Date startDate;        // ngày bắt đầu, null = dùng ngay
-    private Date expiryDate;       // hạn sử dụng, null = không hạn
-    private Integer maxDiscountAmount; // mức giảm tối đa (đ), null = không giới hạn
-    private Integer usageLimit;        // tổng số lượt dùng tối đa, null = không giới hạn
-    private Integer maxUsesPerCustomer; // số lượt tối đa mỗi khách, null = không giới hạn
+    private int discountValue;
+    private int minOrder;
+    private Date startDate;
+    private Date expiryDate;
+    private Integer maxDiscountAmount;
+    private Integer usageLimit;
+    private Integer maxUsesPerCustomer;
     private boolean active;
-    private int usedCount;         // số đơn chưa huỷ đã dùng mã này (chỉ để hiển thị ở admin)
+    private int usedCount;
 
-    /**
-     * Số tiền được giảm theo mã này trên một tạm tính cho trước.
-     * Luôn làm tròn xuống (đồng) và không giảm quá giá trị đơn hàng.
-     */
     public int discountFor(int subtotal) {
         int amount;
         if (TYPE_FIXED.equals(discountType)) {
@@ -50,7 +37,6 @@ public class Voucher {
         return Math.max(0, amount);
     }
 
-    /** Chuỗi mô tả ngắn dùng ở trang chủ / trang voucher. */
     public String getDiscountLabel() {
         if (TYPE_FIXED.equals(discountType)) {
             String formatted = String.format("%,d", discountValue).replace(',', '.');
@@ -67,11 +53,11 @@ public class Voucher {
         return TYPE_FIXED.equals(discountType);
     }
 
-    public int getId() {
+    public String getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(String id) {
         this.id = id;
     }
 
@@ -97,14 +83,6 @@ public class Voucher {
 
     public void setDiscountType(String discountType) {
         this.discountType = discountType;
-    }
-
-    public int getDiscountPercent() {
-        return discountPercent;
-    }
-
-    public void setDiscountPercent(int discountPercent) {
-        this.discountPercent = discountPercent;
     }
 
     public int getDiscountValue() {

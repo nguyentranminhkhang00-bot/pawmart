@@ -30,24 +30,24 @@
                 <div class="cart-items">
                     <c:forEach var="line" items="${lines}">
                         <div class="cart-row">
-                            <a href="${ctx}/product?id=${line.product.id}">
-                                <img src="${ctx}${line.product.image}" alt="<c:out value='${line.product.name}'/>">
+                            <a href="${ctx}/product?id=${line.variant.goodId}">
+                                <img src="${ctx}${line.variant.goodImageUrl}" alt="<c:out value='${line.variant.goodName}'/>">
                             </a>
 
                             <div class="cart-row-info">
-                                <a class="product-name" href="${ctx}/product?id=${line.product.id}">
-                                    <c:out value="${line.product.name}"/>
+                                <a class="product-name" href="${ctx}/product?id=${line.variant.goodId}">
+                                    <c:out value="${line.variant.goodName}"/>
                                 </a>
                                 <span class="cart-unit">
-                                    <fmt:formatNumber value="${line.product.effectivePrice}" type="number"/>đ / sản phẩm
+                                    <c:if test="${not empty line.variant.specLabel}"><c:out value="${line.variant.specLabel}"/> · </c:if>
+                                    <fmt:formatNumber value="${line.variant.price}" type="number"/>đ / sản phẩm
                                 </span>
                             </div>
 
                             <form class="cart-qty" method="post" action="${ctx}/cart">
                                 <input type="hidden" name="action" value="update">
-                                <input type="hidden" name="productId" value="${line.product.id}">
-                                <input type="number" name="quantity" value="${line.quantity}" min="1"
-                                       max="${line.product.stock}">
+                                <input type="hidden" name="variantId" value="${line.variant.id}">
+                                <input type="number" name="quantity" value="${line.quantity}" min="1">
                                 <button class="btn btn-outline btn-sm" type="submit">Cập nhật</button>
                             </form>
 
@@ -57,7 +57,7 @@
 
                             <form method="post" action="${ctx}/cart">
                                 <input type="hidden" name="action" value="remove">
-                                <input type="hidden" name="productId" value="${line.product.id}">
+                                <input type="hidden" name="variantId" value="${line.variant.id}">
                                 <button class="link-danger" type="submit">Xoá</button>
                             </form>
                         </div>
@@ -78,18 +78,6 @@
                         <span>Tạm tính</span>
                         <strong><fmt:formatNumber value="${subtotal}" type="number"/>đ</strong>
                     </div>
-                    <div class="summary-row">
-                        <span>Phí giao hàng</span>
-                        <strong>
-                            <c:choose>
-                                <c:when test="${shippingFee == 0}">Miễn phí</c:when>
-                                <c:otherwise><fmt:formatNumber value="${shippingFee}" type="number"/>đ</c:otherwise>
-                            </c:choose>
-                        </strong>
-                    </div>
-                    <c:if test="${shippingFee > 0}">
-                        <p class="hint">Mua thêm <fmt:formatNumber value="${500000 - subtotal}" type="number"/>đ để được freeship.</p>
-                    </c:if>
                     <div class="summary-total">
                         <span>Tổng cộng</span>
                         <strong><fmt:formatNumber value="${total}" type="number"/>đ</strong>

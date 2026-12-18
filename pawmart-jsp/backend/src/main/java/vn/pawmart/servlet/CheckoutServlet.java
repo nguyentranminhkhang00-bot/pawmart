@@ -2,17 +2,16 @@ package vn.pawmart.servlet;
 
 import vn.pawmart.dao.AddressDAO;
 import vn.pawmart.dao.OrderDAO;
-import vn.pawmart.dao.ProductDAO;
-import vn.pawmart.dao.UserDAO;
+import vn.pawmart.dao.VariantDAO;
 import vn.pawmart.dao.VoucherDAO;
 import vn.pawmart.model.CartLine;
 import vn.pawmart.model.Order;
 import vn.pawmart.model.OrderItem;
 import vn.pawmart.model.User;
 import vn.pawmart.model.UserAddress;
+import vn.pawmart.model.Variant;
 import vn.pawmart.model.Voucher;
 import vn.pawmart.util.CartUtil;
-import vn.pawmart.util.WebUtil;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -36,22 +35,21 @@ import java.util.Map;
 @WebServlet("/checkout")
 public class CheckoutServlet extends HttpServlet {
 
-    private final ProductDAO productDAO = new ProductDAO();
+    private final VariantDAO variantDAO = new VariantDAO();
     private final OrderDAO orderDAO = new OrderDAO();
     private final VoucherDAO voucherDAO = new VoucherDAO();
-    private final UserDAO userDAO = new UserDAO();
     private final AddressDAO addressDAO = new AddressDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        Map<Integer, Integer> cart = CartUtil.getCart(req.getSession());
+        Map<String, Integer> cart = CartUtil.getCart(req.getSession());
         if (cart.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/cart");
             return;
         }
-        showForm(req, resp, 0, 0, null);
+        showForm(req, resp, 0, null);
     }
 
     @Override
@@ -60,7 +58,7 @@ public class CheckoutServlet extends HttpServlet {
 
         HttpSession session = req.getSession();
         User user = (User) session.getAttribute("user");
-        Map<Integer, Integer> cart = CartUtil.getCart(session);
+        Map<String, Integer> cart = CartUtil.getCart(session);
 
         if (cart.isEmpty()) {
             resp.sendRedirect(req.getContextPath() + "/cart");
@@ -71,19 +69,18 @@ public class CheckoutServlet extends HttpServlet {
         String phone = trim(req.getParameter("phone"));
         String address = trim(req.getParameter("address"));
         String note = trim(req.getParameter("note"));
-        String paymentMethod = "BANK_TRANSFER".equals(req.getParameter("paymentMethod"))
-                ? "BANK_TRANSFER" : "COD";
-        int addressId = parseIntSafe(req.getParameter("addressId"));
+        String paymentMethod = "BANK".equals(req.getParameter("paymentMethod")) ? "BANK" : "COD";
+        String addressId = trim(req.getParameter("addressId"));
         boolean saveAddress = "true".equals(req.getParameter("saveAddress"));
 
         String error = null;
         UserAddress selectedAddress = null;
-        if (addressId > 0) {
+        if (!addressId.isEmpty()) {
             // Khách chọn địa chỉ đã lưu: lấy thông tin từ DB, kiểm tra đúng chủ sở hữu.
             selectedAddress = addressDAO.findByIdAndUser(addressId, user.getId());
             if (selectedAddress == null) {
                 error = "Địa chỉ giao hàng đã chọn không tồn tại.";
-                addressId = 0;
+                addressId = "";
             } else {
                 receiverName = selectedAddress.getReceiverName();
                 phone = selectedAddress.getPhone();
@@ -99,28 +96,24 @@ public class CheckoutServlet extends HttpServlet {
             error = "Vui lòng nhập địa chỉ giao hàng.";
         }
 
-        List<CartLine> lines = CartUtil.getLines(cart, productDAO);
+        List<CartLine> lines = CartUtil.getLines(cart, variantDAO);
         for (CartLine line : lines) {
-            if (line.getProduct().isDeleted() || !line.getProduct().isActive()) {
-                error = "Sản phẩm \"" + line.getProduct().getName() + "\" không còn được bán.";
+            Variant variant = line.getVariant();
+            if (!variant.isActive()) {
+                error = "Sản phẩm \"" + variant.getGoodName() + "\" không còn được bán.";
                 break;
             }
-            if (line.getQuantity() > line.getProduct().getStock()) {
-                error = "Sản phẩm \"" + line.getProduct().getName() + "\" chỉ còn "
-                        + line.getProduct().getStock() + " trong kho.";
+            if (variant.isOutOfStock()) {
+                error = "Sản phẩm \"" + variant.getGoodName() + "\" đã hết hàng.";
                 break;
             }
         }
 
-        // --- Kiểm tra mã giảm giá + điểm (chỉ khi các lỗi trên đã qua) ---
+        // --- Kiểm tra mã giảm giá (chỉ khi các lỗi trên đã qua) ---
         int subtotal = CartUtil.subtotal(lines);
-        int shippingFee = CartUtil.shippingFee(subtotal);
         String voucherCodeInput = trim(req.getParameter("voucherCode")).toUpperCase();
         Voucher voucher = null;
         int voucherDiscount = 0;
-        int pointsUsed = parseIntSafe(req.getParameter("pointsUsed"));
-        int pointsValue = 0;
-        int pointsBalance = user.getPoints();
 
         if (error == null && !voucherCodeInput.isEmpty()) {
             voucher = voucherDAO.findByCode(voucherCodeInput);
@@ -146,64 +139,47 @@ public class CheckoutServlet extends HttpServlet {
             }
         }
 
-        if (error == null) {
-            // Lấy số điểm mới nhất từ DB (session có thể cũ nếu khách mở 2 tab)
-            User freshUser = userDAO.findById(user.getId());
-            if (freshUser != null) {
-                pointsBalance = freshUser.getPoints();
-            }
-            if (pointsUsed < 0) {
-                error = "Số điểm không hợp lệ.";
-            } else if (pointsUsed > pointsBalance) {
-                error = "Bạn chỉ có " + pointsBalance + " điểm, không dùng được " + pointsUsed + " điểm.";
-            } else if (pointsUsed > (subtotal - voucherDiscount) / 1000) {
-                // 1 điểm = 1.000đ, không cho trừ quá giá trị hàng hoá của đơn
-                error = "Số điểm vượt quá giá trị đơn hàng.";
-            } else {
-                pointsValue = pointsUsed * 1000;
-            }
-        }
-
         if (error != null) {
             req.setAttribute("error", error);
-            req.setAttribute("formAddressId", String.valueOf(addressId));
+            req.setAttribute("formAddressId", addressId);
             req.setAttribute("formSaveAddress", saveAddress);
             req.setAttribute("formReceiverName", receiverName);
             req.setAttribute("formPhone", phone);
             req.setAttribute("formAddress", address);
             req.setAttribute("formNote", note);
             req.setAttribute("formVoucherCode", voucherCodeInput);
-            req.setAttribute("formPointsUsed", String.valueOf(pointsUsed));
-            showForm(req, resp, voucherDiscount, pointsValue,
+            showForm(req, resp, voucherDiscount,
                     voucher == null ? voucherCodeInput : voucher.getCode());
             return;
         }
 
         Order order = new Order();
-        order.setCode(WebUtil.generateOrderCode());
-        order.setUserId(user.getId());
-        order.setReceiverName(receiverName);
-        order.setPhone(phone);
-        order.setAddress(address);
+        order.setCustomerId(user.getId());
+        order.setCustomerName(receiverName);
+        order.setCustomerPhone(phone);
+        order.setShippingAddress(address);
         order.setNote(note);
         order.setPaymentMethod(paymentMethod);
         order.setStatus("PENDING");
 
-        // Tổng phải trả = tạm tính − giảm theo mã − giảm theo điểm + phí giao
+        // Tổng phải trả = tạm tính − giảm theo mã (không có phí giao, không dùng điểm)
         order.setSubtotal(subtotal);
-        order.setShippingFee(shippingFee);
-        order.setVoucherCode(voucher == null ? null : voucher.getCode());
+        order.setDiscountId(voucher == null ? null : voucher.getId());
+        order.setDiscountCodeSnapshot(voucher == null ? null : voucher.getCode());
+        order.setDiscountNameSnapshot(voucher == null ? null : voucher.getName());
         order.setDiscountAmount(voucherDiscount);
-        order.setPointsUsed(pointsUsed);
-        order.setTotal(subtotal - voucherDiscount - pointsValue + shippingFee);
+        order.setTotal(subtotal - voucherDiscount);
 
         List<OrderItem> items = new ArrayList<>();
         for (CartLine line : lines) {
+            Variant variant = line.getVariant();
             OrderItem item = new OrderItem();
-            item.setProductId(line.getProduct().getId());
-            item.setProductName(line.getProduct().getName());
-            item.setUnitPrice(line.getProduct().getEffectivePrice());
+            item.setVariantId(variant.getId());
+            item.setGoodName(variant.getGoodName());
+            item.setVariantDescription(variant.getSpecLabel());
             item.setQuantity(line.getQuantity());
+            item.setUnitPrice(variant.getPrice());
+            item.setTotalPrice(variant.getPrice() * line.getQuantity());
             items.add(item);
         }
 
@@ -212,33 +188,31 @@ public class CheckoutServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             // Voucher vừa hết lượt / bị khoá / hết hạn trong lúc bấm đặt hàng
             req.setAttribute("error", e.getMessage());
-            req.setAttribute("formAddressId", String.valueOf(addressId));
+            req.setAttribute("formAddressId", addressId);
             req.setAttribute("formSaveAddress", saveAddress);
             req.setAttribute("formReceiverName", receiverName);
             req.setAttribute("formPhone", phone);
             req.setAttribute("formAddress", address);
             req.setAttribute("formNote", note);
             req.setAttribute("formVoucherCode", voucherCodeInput);
-            req.setAttribute("formPointsUsed", String.valueOf(pointsUsed));
-            showForm(req, resp, voucherDiscount, pointsValue, voucherCodeInput);
+            showForm(req, resp, voucherDiscount, voucherCodeInput);
             return;
         } catch (RuntimeException e) {
             req.getServletContext().log("Lỗi tạo đơn hàng: " + e.getMessage(), e);
             req.setAttribute("error", "Không thể tạo đơn hàng lúc này, vui lòng thử lại.");
-            req.setAttribute("formAddressId", String.valueOf(addressId));
+            req.setAttribute("formAddressId", addressId);
             req.setAttribute("formSaveAddress", saveAddress);
             req.setAttribute("formReceiverName", receiverName);
             req.setAttribute("formPhone", phone);
             req.setAttribute("formAddress", address);
             req.setAttribute("formNote", note);
             req.setAttribute("formVoucherCode", voucherCodeInput);
-            req.setAttribute("formPointsUsed", String.valueOf(pointsUsed));
-            showForm(req, resp, voucherDiscount, pointsValue, voucherCodeInput);
+            showForm(req, resp, voucherDiscount, voucherCodeInput);
             return;
         }
 
         // Khách nhập địa chỉ mới và tích "Lưu vào sổ địa chỉ" → lưu sau khi đơn thành công.
-        if (saveAddress && addressId == 0) {
+        if (saveAddress && addressId.isEmpty()) {
             try {
                 UserAddress newAddress = new UserAddress();
                 newAddress.setUserId(user.getId());
@@ -252,50 +226,40 @@ public class CheckoutServlet extends HttpServlet {
             }
         }
 
-        // Cập nhật điểm trong session cho khớp DB: trừ điểm đã tiêu, cộng điểm tích luỹ mới
-        user.setPoints(pointsBalance - pointsUsed + order.getTotal() / 10000);
-
         cart.clear();
-        session.setAttribute("message", "Đặt hàng thành công! Mã đơn: " + order.getCode());
+        session.setAttribute("message", "Đặt hàng thành công! Mã đơn: " + order.getOrderCode());
 
-        resp.sendRedirect(req.getContextPath() + "/orders?code=" + order.getCode() + "&success=1");
+        resp.sendRedirect(req.getContextPath() + "/orders?code=" + order.getOrderCode() + "&success=1");
     }
 
     /** Đưa dữ liệu giỏ + tổng tiền + sổ địa chỉ sang checkout.jsp. */
     private void showForm(HttpServletRequest req, HttpServletResponse resp,
-                          int voucherDiscount, int pointsValue, String voucherCode)
+                          int voucherDiscount, String voucherCode)
             throws ServletException, IOException {
 
-        Map<Integer, Integer> cart = CartUtil.getCart(req.getSession());
-        List<CartLine> lines = CartUtil.getLines(cart, productDAO);
+        Map<String, Integer> cart = CartUtil.getCart(req.getSession());
+        List<CartLine> lines = CartUtil.getLines(cart, variantDAO);
         int subtotal = CartUtil.subtotal(lines);
-        int shippingFee = CartUtil.shippingFee(subtotal);
 
         User sessionUser = (User) req.getSession().getAttribute("user");
-        int pointsBalance = 0;
         List<UserAddress> addresses = new ArrayList<>();
         if (sessionUser != null) {
-            User freshUser = userDAO.findById(sessionUser.getId());
-            pointsBalance = freshUser != null ? freshUser.getPoints() : sessionUser.getPoints();
             addresses = addressDAO.findByUser(sessionUser.getId());
         }
 
         req.setAttribute("lines", lines);
         req.setAttribute("subtotal", subtotal);
-        req.setAttribute("shippingFee", shippingFee);
         req.setAttribute("voucherDiscount", voucherDiscount);
-        req.setAttribute("pointsValue", pointsValue);
         req.setAttribute("voucherCodeUsed", voucherCode);
-        req.setAttribute("pointsBalance", pointsBalance);
-        req.setAttribute("total", subtotal - voucherDiscount - pointsValue + shippingFee);
+        req.setAttribute("total", subtotal - voucherDiscount);
         req.setAttribute("addresses", addresses);
 
         // Lần đầu mở form: chọn sẵn địa chỉ mặc định trong sổ địa chỉ (nếu có).
         if (req.getAttribute("formAddressId") == null) {
-            String defaultId = "0";
+            String defaultId = "";
             for (UserAddress a : addresses) {
                 if (a.isDefaultAddress()) {
-                    defaultId = String.valueOf(a.getId());
+                    defaultId = a.getId();
                     break;
                 }
             }
@@ -307,13 +271,5 @@ public class CheckoutServlet extends HttpServlet {
 
     private String trim(String value) {
         return value == null ? "" : value.trim();
-    }
-
-    private int parseIntSafe(String value) {
-        try {
-            return Integer.parseInt(trim(value));
-        } catch (NumberFormatException e) {
-            return 0;
-        }
     }
 }

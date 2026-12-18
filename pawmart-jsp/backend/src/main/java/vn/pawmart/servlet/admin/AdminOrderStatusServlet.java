@@ -35,13 +35,12 @@ public class AdminOrderStatusServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        int id = WebUtil.parseInt(req.getParameter("id"), 0);
         String status = req.getParameter("status");
-        String code = req.getParameter("code");
+        String code = req.getParameter("code") == null ? "" : req.getParameter("code").trim();
 
-        if (id > 0 && status != null && VALID_STATUS.contains(status)) {
-            Order order = orderDAO.findById(id);
-            if (order != null && orderDAO.adminUpdateStatus(id, order.getStatus(), status)) {
+        if (!code.isEmpty() && status != null && VALID_STATUS.contains(status)) {
+            Order order = orderDAO.findByCode(code);
+            if (order != null && orderDAO.adminUpdateStatus(code, order.getStatus(), status)) {
                 req.getSession().setAttribute("message", "Đã cập nhật trạng thái đơn hàng.");
             } else {
                 req.getSession().setAttribute("error",

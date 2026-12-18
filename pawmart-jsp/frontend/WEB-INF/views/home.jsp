@@ -45,7 +45,6 @@
         <div class="category-grid">
             <c:forEach var="cat" items="${categories}">
                 <a class="category-card" href="${ctx}/products?category=${cat.id}">
-                    <span class="category-icon"><c:out value="${cat.icon}"/></span>
                     <span><c:out value="${cat.name}"/></span>
                 </a>
             </c:forEach>

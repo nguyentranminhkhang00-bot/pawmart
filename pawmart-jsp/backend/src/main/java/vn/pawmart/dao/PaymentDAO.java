@@ -7,28 +7,28 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Truy vấn bảng payments:
- *   - Khách: xem lịch sử thanh toán của mình.
- *   - Admin: xem tất cả, xác nhận thủ công chuyển khoản ngân hàng (BANK_TRANSFER + PENDING -> PAID).
+ * Truy vấn bảng Payments (database petshop):
+ *   - Khách: xem lịch sử thanh toán của mình (join Orders theo CustomerID).
+ *   - Admin: xem tất cả, xác nhận thủ công chuyển khoản ngân hàng (BANK + PENDING -> PAID).
  */
 public class PaymentDAO {
 
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
-    /** Lịch sử thanh toán của một khách (join orders để lọc đúng chủ đơn). */
-    public List<Payment> findByUser(int userId) {
-        String sql = "SELECT p.* FROM payments p JOIN orders o ON o.id = p.order_id " +
-                "WHERE o.user_id = ? ORDER BY p.id DESC";
+    /** Lịch sử thanh toán của một khách (join Orders để lọc đúng chủ đơn). */
+    public List<Payment> findByUser(String customerId) {
+        String sql = "SELECT p.* FROM Payments p JOIN Orders o ON o.OrderCode = p.OrderCode " +
+                "WHERE o.CustomerID = ? ORDER BY p.PayID DESC";
         List<Payment> list = new ArrayList<>();
-
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, userId);
+            ps.setString(1, customerId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapPayment(rs));
@@ -40,12 +40,12 @@ public class PaymentDAO {
         return list;
     }
 
-    public Payment findByOrderId(int orderId) {
-        String sql = "SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC";
-
+    /** Bản ghi thanh toán của một đơn (theo mã đơn, không theo mã nội bộ). */
+    public Payment findByOrderCode(String orderCode) {
+        String sql = "SELECT * FROM Payments WHERE OrderCode = ? ORDER BY PayID DESC";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, orderId);
+            ps.setString(1, orderCode);
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? mapPayment(rs) : null;
             }
@@ -56,9 +56,8 @@ public class PaymentDAO {
 
     /** Toàn bộ thanh toán cho admin, mới nhất trước. */
     public List<Payment> findAll() {
-        String sql = "SELECT * FROM payments ORDER BY id DESC";
+        String sql = "SELECT * FROM Payments ORDER BY PayID DESC";
         List<Payment> list = new ArrayList<>();
-
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -72,19 +71,16 @@ public class PaymentDAO {
     }
 
     /**
-     * Xác nhận chuyển khoản: chỉ đúng bản ghi BANK_TRANSFER đang PENDING.
-     * Điều kiện nằm ngay trong câu UPDATE để hai admin bấm cùng lúc cũng không xác nhận 2 lần.
+     * Xác nhận chuyển khoản: chỉ đúng bản ghi BANK đang PENDING.
+     * Điều kiện nằm trong câu UPDATE để hai admin bấm cùng lúc không xác nhận 2 lần.
      */
-    public boolean confirmBankTransfer(int paymentId, int adminId, String adminName) {
-        String sql = "UPDATE payments SET status = 'PAID', paid_at = CURRENT_TIMESTAMP, " +
-                "confirmed_by_id = ?, confirmed_by = ? " +
-                "WHERE id = ? AND payment_method = 'BANK_TRANSFER' AND status = 'PENDING'";
-
+    public boolean confirmBankTransfer(String payId, String managerId) {
+        String sql = "UPDATE Payments SET PaymentStatus = 'PAID', PaidAt = SYSDATETIME(), ConfirmedBy = ? " +
+                "WHERE PayID = ? AND PaymentMethod = 'BANK' AND PaymentStatus = 'PENDING'";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, adminId);
-            ps.setString(2, adminName);
-            ps.setInt(3, paymentId);
+            ps.setString(1, managerId);
+            ps.setString(2, payId);
             return ps.executeUpdate() == 1;
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi xác nhận thanh toán", e);
@@ -93,22 +89,16 @@ public class PaymentDAO {
 
     private Payment mapPayment(ResultSet rs) throws SQLException {
         Payment p = new Payment();
-        p.setId(rs.getInt("id"));
-        p.setOrderId(rs.getInt("order_id"));
-        p.setOrderCode(rs.getString("order_code"));
-        p.setPaymentMethod(rs.getString("payment_method"));
-        p.setAmount(rs.getInt("amount"));
-        p.setStatus(rs.getString("status"));
-        p.setConfirmedById(rs.getInt("confirmed_by_id"));
-        p.setConfirmedBy(rs.getString("confirmed_by"));
+        p.setId(rs.getString("PayID"));
+        p.setOrderCode(rs.getString("OrderCode"));
+        p.setPaymentMethod(rs.getString("PaymentMethod"));
+        p.setAmount(rs.getInt("Amount"));
+        p.setStatus(rs.getString("PaymentStatus"));
+        p.setConfirmedBy(rs.getString("ConfirmedBy"));
 
-        java.sql.Timestamp paidAt = rs.getTimestamp("paid_at");
+        Timestamp paidAt = rs.getTimestamp("PaidAt");
         if (paidAt != null) {
             p.setPaidAt(paidAt.toLocalDateTime().format(DATE_FORMAT));
-        }
-        java.sql.Timestamp createdAt = rs.getTimestamp("created_at");
-        if (createdAt != null) {
-            p.setCreatedAt(createdAt.toLocalDateTime().format(DATE_FORMAT));
         }
         return p;
     }
