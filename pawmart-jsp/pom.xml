@@ -39,16 +39,16 @@
             <version>1.2</version>
         </dependency>
 
-        <!-- Database: H2 chạy ngay, MySQL cho môi trường thật -->
+        <!-- Database: H2 chạy ngay, SQL Server cho môi trường thật -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <version>2.3.232</version>
         </dependency>
         <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <version>9.1.0</version>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>12.8.1.jre11</version>
         </dependency>
 
         <!-- Mã hoá mật khẩu BCrypt (không lưu mật khẩu dạng thô) -->

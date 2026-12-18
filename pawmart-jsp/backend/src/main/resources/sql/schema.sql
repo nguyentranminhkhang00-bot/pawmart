@@ -1,73 +1,78 @@
 -- ============================================================
--- PawMart - cau truc database (H2 / MySQL)
+-- PawMart - cau truc database (H2 / SQL Server)
 -- Chay tu dong khi Tomcat khoi dong (DatabaseInitializer).
 -- Cac cot moi them cho tinh nang port tu DACS2 duoc liet ke o cuoi file.
 -- ============================================================
 
+-- Categories
 CREATE TABLE IF NOT EXISTS categories (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    pet_type VARCHAR(10) NOT NULL DEFAULT 'ALL',
-    icon VARCHAR(20),
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) NOT NULL,
+    pet_type NVARCHAR(10) NOT NULL DEFAULT 'ALL',
+    icon NVARCHAR(20),
     sort_order INT NOT NULL DEFAULT 0
 );
 
+-- Products
 CREATE TABLE IF NOT EXISTS products (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(200) NOT NULL,
-    description TEXT,
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(200) NOT NULL,
+    description NVARCHAR(MAX),
     price INT NOT NULL,
-    sale_price INT,
+    sale_price INT NULL,
     stock INT NOT NULL DEFAULT 0,
-    image VARCHAR(255),
-    brand VARCHAR(100),
-    pet_type VARCHAR(10) NOT NULL DEFAULT 'ALL',
+    image NVARCHAR(255),
+    brand NVARCHAR(100),
+    pet_type NVARCHAR(10) NOT NULL DEFAULT 'ALL',
     category_id INT NOT NULL,
-    featured BOOLEAN NOT NULL DEFAULT FALSE,
-    active BOOLEAN NOT NULL DEFAULT TRUE,
+    featured BIT NOT NULL DEFAULT 0,
+    active BIT NOT NULL DEFAULT 1,
     sold_count INT NOT NULL DEFAULT 0,
-    deleted BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    deleted BIT NOT NULL DEFAULT 0,
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id)
 );
 
+-- Users
 CREATE TABLE IF NOT EXISTS users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
-    password_hash VARCHAR(100) NOT NULL,
-    phone VARCHAR(20),
-    role VARCHAR(20) NOT NULL DEFAULT 'CUSTOMER',
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    full_name NVARCHAR(100) NOT NULL,
+    email NVARCHAR(150) NOT NULL UNIQUE,
+    password_hash NVARCHAR(100) NOT NULL,
+    phone NVARCHAR(20),
+    role NVARCHAR(20) NOT NULL DEFAULT 'CUSTOMER',
     points INT NOT NULL DEFAULT 0,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at DATETIME2 DEFAULT SYSDATETIME()
 );
 
+-- Orders
 CREATE TABLE IF NOT EXISTS orders (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(30) NOT NULL UNIQUE,
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    code NVARCHAR(30) NOT NULL UNIQUE,
     user_id INT NOT NULL,
-    receiver_name VARCHAR(100) NOT NULL,
-    phone VARCHAR(20) NOT NULL,
-    address VARCHAR(255) NOT NULL,
-    note VARCHAR(255),
+    receiver_name NVARCHAR(100) NOT NULL,
+    phone NVARCHAR(20) NOT NULL,
+    address NVARCHAR(255) NOT NULL,
+    note NVARCHAR(255),
     subtotal INT NOT NULL,
     shipping_fee INT NOT NULL DEFAULT 0,
-    voucher_code VARCHAR(30),
+    voucher_code NVARCHAR(30),
     discount_amount INT NOT NULL DEFAULT 0,
     points_used INT NOT NULL DEFAULT 0,
     total INT NOT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-    payment_method VARCHAR(20) NOT NULL DEFAULT 'COD',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    status NVARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    payment_method NVARCHAR(20) NOT NULL DEFAULT 'COD',
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
+    updated_at DATETIME2 DEFAULT SYSDATETIME(),
     CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
+-- Vouchers
 CREATE TABLE IF NOT EXISTS vouchers (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    code VARCHAR(30) NOT NULL UNIQUE,
-    name VARCHAR(200),
-    discount_type VARCHAR(20) NOT NULL DEFAULT 'PERCENT',
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    code NVARCHAR(30) NOT NULL UNIQUE,
+    name NVARCHAR(200),
+    discount_type NVARCHAR(20) NOT NULL DEFAULT 'PERCENT',
     discount_percent INT NOT NULL DEFAULT 0,
     discount_value INT NOT NULL DEFAULT 0,
     min_order INT NOT NULL DEFAULT 0,
@@ -76,14 +81,15 @@ CREATE TABLE IF NOT EXISTS vouchers (
     max_discount_amount INT,
     usage_limit INT,
     max_uses_per_customer INT,
-    active BOOLEAN NOT NULL DEFAULT TRUE
+    active BIT NOT NULL DEFAULT 1
 );
 
+-- Order Items
 CREATE TABLE IF NOT EXISTS order_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     order_id INT NOT NULL,
     product_id INT,
-    product_name VARCHAR(200) NOT NULL,
+    product_name NVARCHAR(200) NOT NULL,
     unit_price INT NOT NULL,
     quantity INT NOT NULL,
     CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders(id)
@@ -91,49 +97,49 @@ CREATE TABLE IF NOT EXISTS order_items (
 
 -- So dia chi giao hang cua khach (port tu DACS2.CustomerAddresses)
 CREATE TABLE IF NOT EXISTS user_addresses (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     user_id INT NOT NULL,
-    receiver_name VARCHAR(100) NOT NULL,
-    phone VARCHAR(20) NOT NULL,
-    address VARCHAR(255) NOT NULL,
-    is_default BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    receiver_name NVARCHAR(100) NOT NULL,
+    phone NVARCHAR(20) NOT NULL,
+    address NVARCHAR(255) NOT NULL,
+    is_default BIT NOT NULL DEFAULT 0,
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
     CONSTRAINT fk_addresses_user FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 -- Lich su thanh toan (port tu DACS2.Payments)
 CREATE TABLE IF NOT EXISTS payments (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     order_id INT NOT NULL,
-    order_code VARCHAR(30) NOT NULL,
-    payment_method VARCHAR(20) NOT NULL,
+    order_code NVARCHAR(30) NOT NULL,
+    payment_method NVARCHAR(20) NOT NULL,
     amount INT NOT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
-    paid_at TIMESTAMP,
+    status NVARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    paid_at DATETIME2,
     confirmed_by_id INT,
-    confirmed_by VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    confirmed_by NVARCHAR(100),
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
     CONSTRAINT fk_payments_order FOREIGN KEY (order_id) REFERENCES orders(id)
 );
 
 -- Ghi chu noi bo cua admin cho tung don hang (port tu DACS2.OrderAdminNotes)
 CREATE TABLE IF NOT EXISTS order_admin_notes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     order_id INT NOT NULL,
     admin_id INT,
-    admin_name VARCHAR(100) NOT NULL,
-    content VARCHAR(2000) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    admin_name NVARCHAR(100) NOT NULL,
+    content NVARCHAR(2000) NOT NULL,
+    created_at DATETIME2 DEFAULT SYSDATETIME(),
     CONSTRAINT fk_notes_order FOREIGN KEY (order_id) REFERENCES orders(id)
 );
 
 -- Lich su xoa mem san pham (port tu DACS2.GoodsDeleteAudit)
 CREATE TABLE IF NOT EXISTS product_delete_audit (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+    id INT IDENTITY(1,1) PRIMARY KEY,
     product_id INT NOT NULL,
-    product_name VARCHAR(200) NOT NULL,
+    product_name NVARCHAR(200) NOT NULL,
     admin_id INT,
-    admin_name VARCHAR(100) NOT NULL,
-    details VARCHAR(2000),
-    deleted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    admin_name NVARCHAR(100) NOT NULL,
+    details NVARCHAR(2000),
+    deleted_at DATETIME2 DEFAULT SYSDATETIME()
 );

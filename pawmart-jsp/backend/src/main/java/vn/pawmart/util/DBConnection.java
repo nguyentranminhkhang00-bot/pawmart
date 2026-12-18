@@ -12,7 +12,7 @@ import java.util.Properties;
  * Mở kết nối database bằng JDBC.
  *
  * Thông tin kết nối nằm trong backend/src/main/resources/db.properties
- * (mặc định là H2 file, đổi 4 dòng là sang MySQL).
+ * (mặc định là H2 file, đổi 4 dòng là sang SQL Server).
  */
 public class DBConnection {
 
