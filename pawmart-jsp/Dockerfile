@@ -4,8 +4,11 @@ WORKDIR /app
 COPY . .
 RUN mvn clean package -DskipTests
 
-# Run stage: dùng Tomcat 9 để chạy ứng dụng
-FROM tomcat:9.0-jdk11-openjdk-slim
+# Run stage: dùng Tomcat 9 để chạy ứng dụng.
+# Image trước (tomcat:9.0-jdk11-openjdk-slim = JDK 11.0.16 Oracle) gặp bug cgroup v2
+# (NullPointerException trong CgroupV2Subsystem.getInstance) trên host Render -> không start được.
+# Temurin JDK 17 (LTS) đã vá bug này và vẫn chạy bytecode Java 11 từ stage build.
+FROM tomcat:9.0.125-jdk17-temurin-noble
 WORKDIR /usr/local/tomcat
 
 # Xóa các webapp mặc định của Tomcat để tránh xung đột
