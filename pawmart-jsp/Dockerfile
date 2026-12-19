@@ -19,4 +19,4 @@ EXPOSE 8080
 
 # Render cấp port qua biến môi trường PORT. Chỉ thay đúng HTTP connector (port="8080"),
 # giữ nguyên shutdown port 8005 và AJP; nếu chưa có PORT (chạy local) thì fallback 8080.
-ENTRYPOINT ["/bin/sh", "-c", "sed -i 's/port=\"8080\"/port=\"${PORT:-8080}\"/' conf/server.xml && exec catalina.sh run"]
+ENTRYPOINT ["/bin/sh", "-c", "sed -i 's/port=\"8080\"/port=\"${PORT:8080}\"/' conf/server.xml && exec catalina.sh run"]
