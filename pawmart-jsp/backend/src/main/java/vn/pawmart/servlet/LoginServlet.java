@@ -24,8 +24,9 @@ public class LoginServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        if (req.getSession().getAttribute("user") != null) {
-            resp.sendRedirect(req.getContextPath() + "/");
+        User current = (User) req.getSession().getAttribute("user");
+        if (current != null) {
+            resp.sendRedirect(req.getContextPath() + (current.isAdmin() ? "/admin" : "/"));
             return;
         }
         req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
@@ -35,14 +36,22 @@ public class LoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        String email = req.getParameter("email") == null ? "" : req.getParameter("email").trim();
+        String username = req.getParameter("username");
+        if (username == null) {
+            username = req.getParameter("email");
+        }
+        username = username == null ? "" : username.trim();
         String password = req.getParameter("password") == null ? "" : req.getParameter("password");
 
-        User user = userDAO.findByEmail(email);
+        // Khách hàng đăng nhập bằng email; quản trị viên đăng nhập bằng ManagerID (VD: AD001) hoặc tên.
+        User user = userDAO.findByEmail(username);
+        if (user == null) {
+            user = userDAO.findManager(username);
+        }
 
         if (user == null || !PasswordUtil.matches(password, user.getPasswordHash())) {
-            req.setAttribute("error", "Email hoặc mật khẩu không đúng.");
-            req.setAttribute("email", email);
+            req.setAttribute("error", "Tài khoản hoặc mật khẩu không đúng.");
+            req.setAttribute("username", username);
             req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
             return;
         }
@@ -51,7 +60,11 @@ public class LoginServlet extends HttpServlet {
         session.setAttribute("user", user);
         session.setAttribute("message", "Xin chào " + user.getFullName() + "!");
 
-        resp.sendRedirect(req.getContextPath() + safeNext(req.getParameter("next")));
+        String next = req.getParameter("next");
+        if ((next == null || next.isBlank()) && user.isAdmin()) {
+            next = "/admin";
+        }
+        resp.sendRedirect(req.getContextPath() + safeNext(next));
     }
 
     /** Chỉ cho phép chuyển về đường dẫn nội bộ, tránh lỗi open redirect. */

@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -8,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Mã giảm giá — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -16,7 +17,7 @@
 
 <main class="container page">
     <div class="page-head">
-        <h1>🎟️ Mã giảm giá</h1>
+        <h1><span class="title-icon"><ui:icon name="ticket"/></span>Mã giảm giá</h1>
         <p>Sao chép mã rồi nhập ở bước thanh toán để được giảm ngay trên tạm tính.</p>
     </div>
 

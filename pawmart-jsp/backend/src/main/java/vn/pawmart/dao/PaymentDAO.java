@@ -23,7 +23,8 @@ public class PaymentDAO {
 
     /** Lịch sử thanh toán của một khách (join Orders để lọc đúng chủ đơn). */
     public List<Payment> findByUser(String customerId) {
-        String sql = "SELECT p.* FROM Payments p JOIN Orders o ON o.OrderCode = p.OrderCode " +
+        String sql = "SELECT p.*, o.CreatedAt AS OrderCreatedAt FROM Payments p " +
+                "JOIN Orders o ON o.OrderCode = p.OrderCode " +
                 "WHERE o.CustomerID = ? ORDER BY p.PayID DESC";
         List<Payment> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -42,7 +43,9 @@ public class PaymentDAO {
 
     /** Bản ghi thanh toán của một đơn (theo mã đơn, không theo mã nội bộ). */
     public Payment findByOrderCode(String orderCode) {
-        String sql = "SELECT * FROM Payments WHERE OrderCode = ? ORDER BY PayID DESC";
+        String sql = "SELECT p.*, o.CreatedAt AS OrderCreatedAt FROM Payments p " +
+                "JOIN Orders o ON o.OrderCode = p.OrderCode " +
+                "WHERE p.OrderCode = ? ORDER BY p.PayID DESC";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, orderCode);
@@ -56,7 +59,8 @@ public class PaymentDAO {
 
     /** Toàn bộ thanh toán cho admin, mới nhất trước. */
     public List<Payment> findAll() {
-        String sql = "SELECT * FROM Payments ORDER BY PayID DESC";
+        String sql = "SELECT p.*, o.CreatedAt AS OrderCreatedAt FROM Payments p " +
+                "JOIN Orders o ON o.OrderCode = p.OrderCode ORDER BY p.PayID DESC";
         List<Payment> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -95,6 +99,11 @@ public class PaymentDAO {
         p.setAmount(rs.getInt("Amount"));
         p.setStatus(rs.getString("PaymentStatus"));
         p.setConfirmedBy(rs.getString("ConfirmedBy"));
+
+        Timestamp createdAt = rs.getTimestamp("OrderCreatedAt");
+        if (createdAt != null) {
+            p.setCreatedAt(createdAt.toLocalDateTime().format(DATE_FORMAT));
+        }
 
         Timestamp paidAt = rs.getTimestamp("PaidAt");
         if (paidAt != null) {

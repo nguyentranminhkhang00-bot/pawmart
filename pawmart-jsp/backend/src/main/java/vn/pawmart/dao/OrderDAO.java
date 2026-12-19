@@ -198,7 +198,9 @@ public class OrderDAO {
     // ------------------- Tìm đơn -------------------
 
     public Order findByCode(String orderCode) {
-        String sql = "SELECT * FROM Orders WHERE OrderCode = ?";
+        String sql = "SELECT o.*, (SELECT TOP 1 p.PaymentMethod FROM Payments p " +
+                "WHERE p.OrderCode = o.OrderCode ORDER BY p.PayID DESC) AS PaymentMethod " +
+                "FROM Orders o WHERE o.OrderCode = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, orderCode);
@@ -217,7 +219,9 @@ public class OrderDAO {
 
     /** Đơn của một khách, mới nhất trước. */
     public List<Order> findByCustomer(String customerId) {
-        String sql = "SELECT * FROM Orders WHERE CustomerID = ? ORDER BY OrderCode DESC";
+        String sql = "SELECT o.*, (SELECT TOP 1 p.PaymentMethod FROM Payments p " +
+                "WHERE p.OrderCode = o.OrderCode ORDER BY p.PayID DESC) AS PaymentMethod " +
+                "FROM Orders o WHERE o.CustomerID = ? ORDER BY o.OrderCode DESC";
         List<Order> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -237,9 +241,11 @@ public class OrderDAO {
 
     /** Admin: lọc theo trạng thái (status rỗng = tất cả). */
     public List<Order> findAll(String status) {
-        String sql = "SELECT * FROM Orders " +
-                (status == null || status.isBlank() ? "" : "WHERE Status = ? ") +
-                "ORDER BY OrderCode DESC";
+        String sql = "SELECT o.*, (SELECT TOP 1 p.PaymentMethod FROM Payments p " +
+                "WHERE p.OrderCode = o.OrderCode ORDER BY p.PayID DESC) AS PaymentMethod " +
+                "FROM Orders o " +
+                (status == null || status.isBlank() ? "" : "WHERE o.Status = ? ") +
+                "ORDER BY o.OrderCode DESC";
         List<Order> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

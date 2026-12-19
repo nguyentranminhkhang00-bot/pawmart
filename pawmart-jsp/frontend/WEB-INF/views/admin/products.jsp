@@ -9,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý sản phẩm — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -53,7 +53,7 @@
                         <strong><c:out value="${p.name}"/></strong>
                     </div>
                 </td>
-                <td><c:out value="${p.categoryName}"/></td>
+                <td><strong><c:out value="${p.categoryName}"/></strong></td>
                 <td>
                     <strong><fmt:formatNumber value="${p.price}" type="number"/>đ</strong>
                 </td>

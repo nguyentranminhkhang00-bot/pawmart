@@ -3,6 +3,7 @@ package vn.pawmart.servlet;
 import vn.pawmart.dao.AddressDAO;
 import vn.pawmart.dao.OrderDAO;
 import vn.pawmart.dao.UserDAO;
+import vn.pawmart.model.Order;
 import vn.pawmart.model.User;
 
 import javax.servlet.ServletException;
@@ -11,6 +12,7 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.List;
 
 /**
  * Trang tài khoản: /account
@@ -30,7 +32,20 @@ public class AccountServlet extends HttpServlet {
             throws ServletException, IOException {
 
         User user = (User) req.getSession().getAttribute("user");
-        req.setAttribute("orders", orderDAO.findByCustomer(user.getId()));
+        if (user.isAdmin()) {
+            resp.sendRedirect(req.getContextPath() + "/admin");
+            return;
+        }
+
+        List<Order> orders = orderDAO.findByCustomer(user.getId());
+        int completedTotal = 0;
+        for (Order order : orders) {
+            if ("COMPLETED".equals(order.getStatus())) {
+                completedTotal += order.getTotal();
+            }
+        }
+        req.setAttribute("orders", orders);
+        req.setAttribute("points", completedTotal / 10000);
         req.setAttribute("addresses", addressDAO.findByUser(user.getId()));
         req.getRequestDispatcher("/WEB-INF/views/account.jsp").forward(req, resp);
     }
@@ -38,6 +53,10 @@ public class AccountServlet extends HttpServlet {
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         User user = (User) req.getSession().getAttribute("user");
+        if (user.isAdmin()) {
+            resp.sendRedirect(req.getContextPath() + "/admin");
+            return;
+        }
 
         String fullName = req.getParameter("fullName") == null ? "" : req.getParameter("fullName").trim();
         String phone = req.getParameter("phone") == null ? "" : req.getParameter("phone").trim();

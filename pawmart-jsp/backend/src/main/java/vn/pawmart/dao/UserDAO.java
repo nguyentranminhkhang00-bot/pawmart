@@ -131,7 +131,7 @@ public class UserDAO {
     }
 
     private String nextCustomerId() {
-        String sql = "SELECT MAX(CAST(SUBSTRING(CustomerID, 2, 5) AS INT)) FROM Customers";
+        String sql = "SELECT MAX(CAST(SUBSTRING(CustomerID, 2, 7) AS INT)) FROM Customers";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -141,7 +141,7 @@ public class UserDAO {
             if (rs.next() && !rs.wasNull()) {
                 next = rs.getInt(1) + 1;
             }
-            return String.format("C%05d", next);
+            return String.format("C%06d", next);
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi sinh mã khách hàng", e);
         }

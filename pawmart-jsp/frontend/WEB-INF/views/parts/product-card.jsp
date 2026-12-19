@@ -8,7 +8,7 @@
         <div class="price-row">
             <span class="price"><fmt:formatNumber value="${p.price}" type="number"/>đ</span>
         </div>
-        <p class="product-ship">🚚 Miễn phí giao hàng</p>
+        <p class="product-ship"><ui:icon name="truck" size="15"/> Miễn phí giao hàng</p>
         <a class="btn btn-add" href="${ctx}/product?id=${p.id}">
             Thêm vào giỏ
         </a>

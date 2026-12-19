@@ -56,13 +56,29 @@ public class CartServlet extends HttpServlet {
         if ("add".equals(action)) {
             Variant variant = variantDAO.findByVariantId(variantId);
             int quantity = Math.max(1, parseInt(req.getParameter("quantity")));
+            boolean success = false;
+            String message;
+
             if (variant != null && variant.isActive() && !variant.isOutOfStock()) {
                 int current = cart.getOrDefault(variantId, 0);
                 cart.put(variantId, current + quantity);
-                req.getSession().setAttribute("message",
-                        "Đã thêm \"" + variant.getGoodName() + "\" vào giỏ hàng.");
+                message = "Đã thêm \"" + variant.getGoodName() + "\" vào giỏ hàng.";
+                success = true;
+                req.getSession().setAttribute("message", message);
             } else {
-                req.getSession().setAttribute("error", "Sản phẩm không còn được bán hoặc đã hết hàng.");
+                message = "Sản phẩm không còn được bán hoặc đã hết hàng.";
+                req.getSession().setAttribute("error", message);
+            }
+
+            // Nếu là AJAX (fetch), trả về JSON thay vì redirect
+            if ("XMLHttpRequest".equals(req.getHeader("X-Requested-With"))) {
+                resp.setContentType("application/json");
+                resp.setCharacterEncoding("UTF-8");
+                int count = CartUtil.totalQuantity(cart);
+                resp.getWriter().write(String.format(
+                        "{\"status\":\"%s\", \"message\":\"%s\", \"cartCount\":%d}",
+                        success ? "success" : "error", jsonEscape(message), count));
+                return;
             }
         } else if ("update".equals(action)) {
             int quantity = parseInt(req.getParameter("quantity"));
@@ -88,5 +104,30 @@ public class CartServlet extends HttpServlet {
         } catch (NumberFormatException e) {
             return 0;
         }
+    }
+
+    /** Escape chuỗi để trả về JSON hợp lệ (tên sản phẩm có thể chứa dấu ngoặc kép). */
+    private String jsonEscape(String value) {
+        if (value == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder(value.length() + 16);
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            switch (ch) {
+                case '"': sb.append("\\\""); break;
+                case '\\': sb.append("\\\\"); break;
+                case '\n': sb.append("\\n"); break;
+                case '\r': sb.append("\\r"); break;
+                case '\t': sb.append("\\t"); break;
+                default:
+                    if (ch < 0x20) {
+                        sb.append(String.format("\\u%04x", (int) ch));
+                    } else {
+                        sb.append(ch);
+                    }
+            }
+        }
+        return sb.toString();
     }
 }

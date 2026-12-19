@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -8,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Đơn hàng <c:out value="${order.orderCode}"/> — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -17,7 +18,7 @@
 <main class="container page">
     <c:if test="${justCreated}">
         <div class="success-box">
-            <span class="success-icon">🎉</span>
+            <span class="success-icon"><ui:icon name="check-circle"/></span>
             <div>
                 <h2>Đặt hàng thành công!</h2>
                 <p>Cảm ơn bạn đã mua sắm tại PawMart. PawMart sẽ liên hệ xác nhận đơn hàng sớm nhất.</p>
@@ -60,7 +61,7 @@
             </div>
 
             <div class="card">
-                <h3>💳 Thanh toán</h3>
+                <h3><span class="title-icon"><ui:icon name="credit-card"/></span>Thanh toán</h3>
                 <c:choose>
                     <c:when test="${not empty payment}">
                         <div class="payment-info">
@@ -87,7 +88,7 @@
 
             <c:if test="${order.paymentMethod == 'BANK' && (empty payment || payment.pending)}">
                 <div class="card bank-box">
-                    <h3>🏦 Thông tin chuyển khoản</h3>
+                    <h3><span class="title-icon"><ui:icon name="bank"/></span>Thông tin chuyển khoản</h3>
                     <p><strong>Ngân hàng:</strong> MB Bank</p>
                     <p><strong>Số tài khoản:</strong> 0123 456 789
                         <button type="button" class="btn btn-outline btn-sm copy-btn" data-copy="0123456789">Sao chép</button></p>
@@ -104,7 +105,7 @@
             <%-- Ghi chú nội bộ: chỉ admin thấy, không hiển thị cho khách --%>
             <c:if test="${sessionScope.user.admin}">
                 <div class="card admin-notes">
-                    <h3>📝 Ghi chú nội bộ (chỉ admin thấy)</h3>
+                    <h3><span class="title-icon"><ui:icon name="note"/></span>Ghi chú nội bộ (chỉ admin thấy)</h3>
                     <c:choose>
                         <c:when test="${empty notes}">
                             <p class="hint">Chưa có ghi chú nào cho đơn hàng này.</p>

@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -9,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản trị — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -53,7 +54,7 @@
     <%-- Doanh thu theo ngày / tháng / năm --%>
     <div class="revenue-grid">
         <section class="card">
-            <h3>📅 Doanh thu theo ngày — năm ${year}</h3>
+            <h3><span class="title-icon"><ui:icon name="calendar-days"/></span>Doanh thu theo ngày — năm ${year}</h3>
             <c:choose>
                 <c:when test="${empty revenueByDay}">
                     <p class="hint">Chưa có đơn COMPLETED nào trong năm ${year}.</p>
@@ -80,7 +81,7 @@
         </section>
 
         <section class="card">
-            <h3>🗓️ Doanh thu theo tháng — năm ${year}</h3>
+            <h3><span class="title-icon"><ui:icon name="calendar"/></span>Doanh thu theo tháng — năm ${year}</h3>
             <div class="table-wrap">
                 <table class="table table-sm">
                     <thead>
@@ -100,7 +101,7 @@
         </section>
 
         <section class="card">
-            <h3>📆 Doanh thu theo năm</h3>
+            <h3><span class="title-icon"><ui:icon name="calendar-range"/></span>Doanh thu theo năm</h3>
             <c:choose>
                 <c:when test="${empty revenueByYear}">
                     <p class="hint">Chưa có đơn COMPLETED nào.</p>
@@ -202,7 +203,7 @@
                                         <br><span class="hint">Ngừng bán</span>
                                     </c:if>
                                 </td>
-                                <td><c:out value="${p.categoryName}"/></td>
+                                <td><strong><c:out value="${p.categoryName}"/></strong></td>
                                 <td><fmt:formatNumber value="${p.price}" type="number"/>đ</td>
                             </tr>
                         </c:forEach>

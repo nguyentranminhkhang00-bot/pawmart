@@ -7,6 +7,7 @@ public class Payment {
     private String paymentMethod; // COD hoặc BANK
     private int amount;
     private String status;        // PAID, PENDING, FAILED
+    private String createdAt;
     private String paidAt;
     private String confirmedBy;
 
@@ -70,6 +71,14 @@ public class Payment {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
     }
 
     public String getPaidAt() {

@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -9,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Thanh toán — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -25,7 +26,7 @@
     <form class="checkout-layout" method="post" action="${ctx}/checkout">
         <div class="checkout-form">
             <div class="form-title-row">
-                <h3>📍 Địa chỉ giao hàng</h3>
+                <h3><span class="title-icon"><ui:icon name="pin"/></span>Địa chỉ giao hàng</h3>
                 <a class="link-brand" href="${ctx}/account#addresses">Quản lý sổ địa chỉ</a>
             </div>
 
@@ -121,7 +122,7 @@
             </c:forEach>
 
             <label>
-                🎟️ Mã giảm giá
+                <span class="label-with-icon"><ui:icon name="ticket" size="16"/> Mã giảm giá</span>
                 <input type="text" name="voucherCode" placeholder="Ví dụ: WELCOME15"
                        value="${fn:escapeXml(formVoucherCode)}" style="text-transform:uppercase">
             </label>

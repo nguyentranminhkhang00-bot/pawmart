@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -9,7 +10,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Tài khoản — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -40,10 +41,10 @@
 
         <section class="card member-card">
             <h3>PawMart Club</h3>
-            <p class="points">${sessionScope.user.points} <span>điểm</span></p>
+            <p class="points">${points} <span>điểm</span></p>
             <p class="hint">10.000đ chi tiêu = 1 điểm. Mỗi đơn sau, nhập số điểm muốn dùng ở trang thanh toán (1 điểm = 1.000đ) để trừ thẳng vào tổng tiền.</p>
             <div class="member-actions">
-                <a class="btn btn-outline" href="${ctx}/payments">🧾 Lịch sử thanh toán</a>
+                <a class="btn btn-outline" href="${ctx}/payments"><ui:icon name="receipt" size="18"/> Lịch sử thanh toán</a>
                 <c:if test="${sessionScope.user.admin}">
                     <a class="btn btn-outline" href="${ctx}/admin">Vào trang quản trị</a>
                 </c:if>
@@ -54,7 +55,7 @@
     <%-- Sổ địa chỉ giao hàng: chọn nhanh khi thanh toán --%>
     <section class="section" id="addresses">
         <div class="section-head">
-            <h2>📍 Sổ địa chỉ giao hàng</h2>
+            <h2><span class="title-icon"><ui:icon name="pin"/></span>Sổ địa chỉ giao hàng</h2>
         </div>
 
         <div class="address-layout">

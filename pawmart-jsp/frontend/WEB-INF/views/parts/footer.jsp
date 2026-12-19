@@ -1,12 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
 <footer class="site-footer">
     <div class="container footer-grid">
         <div>
             <div class="logo logo-small">
-                <span class="logo-paw">🐾</span>
+                <span class="logo-paw"><ui:icon name="paw"/></span>
                 <span class="logo-text">paw<strong>mart</strong></span>
             </div>
             <p class="footer-text">Siêu thị thú cưng online — thức ăn, pate, phụ kiện cho chó mèo.<br>
@@ -33,7 +34,7 @@
             <p class="footer-text">Hotline: 1900 1234<br>
                 Email: hello@pawmart.vn<br>
                 Địa chỉ: 17 Tô Hiến Thành, Quận Hải Châu, TP. Đà Nẵng</p>
-            <a href="https://zalo.me/0901234567" target="_blank" rel="noopener">💬 Chat Zalo: 0901 234 567</a>
+            <a class="footer-zalo" href="https://zalo.me/0901234567" target="_blank" rel="noopener"><ui:icon name="chat" size="16"/> Chat Zalo: 0901 234 567</a>
         </div>
     </div>
 

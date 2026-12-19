@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -8,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PawMart — Siêu thị thú cưng</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -16,6 +17,8 @@
 
 <main class="container page">
     <section class="hero">
+        <img class="hero-img" src="${ctx}/images/hero-pawmart.jpg" alt="" width="1800" height="960"
+             fetchpriority="high" decoding="async">
         <div class="hero-text">
             <span class="hero-tag">GIAO NHANH 2 GIỜ</span>
             <h1>Boss đói rồi!<br><span>PawMart giao ngay</span></h1>
@@ -25,16 +28,25 @@
                 <a class="btn btn-outline-light" href="${ctx}/products?sort=best_selling">Bán chạy nhất</a>
             </div>
         </div>
-        <div class="hero-art">
-            <span>🐶</span><span>🐱</span><span>🐾</span>
-        </div>
     </section>
 
     <section class="trust-row">
-        <div><strong>🚚 Giao hoả tốc 2H</strong><span>Nội thành Đà Nẵng</span></div>
-        <div><strong>📦 Freeship toàn quốc</strong><span>Đơn từ 500.000đ</span></div>
-        <div><strong>💰 Tích điểm</strong><span>10.000đ = 1 điểm</span></div>
-        <div><strong>↩️ Đổi trả miễn phí</strong><span>Trong 7 ngày</span></div>
+        <div>
+            <span class="icon-tile trust-icon"><ui:icon name="truck"/></span>
+            <div class="trust-text"><strong>Giao hoả tốc 2H</strong><span>Nội thành Đà Nẵng</span></div>
+        </div>
+        <div>
+            <span class="icon-tile trust-icon"><ui:icon name="package"/></span>
+            <div class="trust-text"><strong>Freeship toàn quốc</strong><span>Đơn từ 500.000đ</span></div>
+        </div>
+        <div>
+            <span class="icon-tile trust-icon"><ui:icon name="coins"/></span>
+            <div class="trust-text"><strong>Tích điểm</strong><span>10.000đ = 1 điểm</span></div>
+        </div>
+        <div>
+            <span class="icon-tile trust-icon"><ui:icon name="rotate"/></span>
+            <div class="trust-text"><strong>Đổi trả miễn phí</strong><span>Trong 7 ngày</span></div>
+        </div>
     </section>
 
     <section class="section">
@@ -71,7 +83,7 @@
     <c:if test="${not empty vouchers}">
     <section class="section">
         <div class="section-head">
-            <h2>🎟️ Mã giảm giá</h2>
+            <h2><span class="title-icon"><ui:icon name="ticket"/></span>Mã giảm giá</h2>
             <a href="${ctx}/vouchers">Xem tất cả voucher →</a>
         </div>
         <div class="voucher-grid">

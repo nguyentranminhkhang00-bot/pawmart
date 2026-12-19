@@ -9,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Quản lý thanh toán — Quản trị PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -34,6 +34,7 @@
                     <th>Phương thức</th>
                     <th>Số tiền</th>
                     <th>Trạng thái</th>
+                    <th>Tạo lúc</th>
                     <th>Xác nhận</th>
                     <th>Thao tác</th>
                 </tr>

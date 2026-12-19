@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -8,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${product.name}"/> — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -35,7 +36,7 @@
             </div>
 
             <c:if test="${empty variants}">
-                <p class="stock">❌ Tạm hết hàng</p>
+                <p class="stock"><ui:icon name="x-circle" size="16"/> Tạm hết hàng</p>
             </c:if>
 
             <c:set var="firstAvailable" value=""/>
@@ -49,35 +50,90 @@
                 <input type="hidden" name="action" value="add">
 
                 <c:if test="${not empty variants}">
-                    <div class="variant-list">
-                        <c:forEach var="v" items="${variants}">
-                            <label class="variant-option ${v.outOfStock ? 'out-of-stock' : ''}">
-                                <input type="radio" name="variantId" value="${v.id}"
-                                       ${v.outOfStock ? 'disabled' : ''}
-                                       ${v.id == firstAvailable ? 'checked' : ''}>
-                                <span><c:out value="${v.goodName}"/>
-                                    <c:if test="${not empty v.specLabel}"> — <c:out value="${v.specLabel}"/></c:if><br>
-                                    <small><fmt:formatNumber value="${v.price}" type="number"/>đ
-                                    ${v.outOfStock ? ' · Hết hàng' : ''}</small>
-                                </span>
-                            </label>
-                        </c:forEach>
+                    <div class="variant-field">
+                        <span class="field-label">Chọn phiên bản</span>
+                        <div class="variant-list" role="radiogroup" aria-label="Chọn phiên bản sản phẩm">
+                            <c:forEach var="v" items="${variants}">
+                                <label class="variant-option ${v.outOfStock ? 'out-of-stock' : ''}">
+                                    <input type="radio" name="variantId" value="${v.id}"
+                                           data-price="${v.price}"
+                                           ${v.outOfStock ? 'disabled' : ''}
+                                           ${v.id == firstAvailable ? 'checked' : ''}>
+                                    <span class="variant-radio" aria-hidden="true"></span>
+                                    <span class="variant-body">
+                                        <span class="variant-spec">
+                                            <c:choose>
+                                                <c:when test="${not empty v.specLabel}"><c:out value="${v.specLabel}"/></c:when>
+                                                <c:otherwise><c:out value="${v.goodName}"/></c:otherwise>
+                                            </c:choose>
+                                        </span>
+                                        <span class="variant-price"><fmt:formatNumber value="${v.price}" type="number"/>đ</span>
+                                        <c:if test="${v.outOfStock}">
+                                            <span class="variant-badge">Hết hàng</span>
+                                        </c:if>
+                                    </span>
+                                </label>
+                            </c:forEach>
+                        </div>
                     </div>
                 </c:if>
 
-                <label>
-                    Số lượng
-                    <input type="number" name="quantity" value="1" min="1">
-                </label>
-                <button class="btn btn-primary btn-lg" type="submit"
-                        ${empty variants or empty firstAvailable ? 'disabled' : ''}>
-                    Thêm vào giỏ
-                </button>
+                <div class="detail-actions">
+                    <div class="qty-field">
+                        <label class="field-label" for="detailQuantity">Số lượng</label>
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-btn" data-qty-step="-1" aria-label="Giảm số lượng">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                     stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M5 12h14"/>
+                                </svg>
+                            </button>
+                            <input id="detailQuantity" type="number" name="quantity" value="1" min="1"
+                                   inputmode="numeric" aria-label="Số lượng">
+                            <button type="button" class="qty-btn" data-qty-step="1" aria-label="Tăng số lượng">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
+                                     stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg detail-add-btn" type="submit"
+                            ${empty variants or empty firstAvailable ? 'disabled' : ''}>
+                        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H6"/>
+                            <circle cx="10" cy="20" r="1.4"/>
+                            <circle cx="17" cy="20" r="1.4"/>
+                        </svg>
+                        <span>Thêm vào giỏ hàng</span>
+                    </button>
+                </div>
             </form>
 
             <ul class="policy-list">
-                <li>🚚 Giao nhanh 2 giờ nội thành Đà Nẵng</li>
-                <li>↩️ Đổi trả miễn phí trong 7 ngày</li>
+                <li>
+                    <span class="policy-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h11v9H3z"/>
+                            <path d="M14 9h4l3 3v3h-7z"/>
+                            <circle cx="7" cy="17" r="1.6"/>
+                            <circle cx="17" cy="17" r="1.6"/>
+                        </svg>
+                    </span>
+                    <span><strong>Giao nhanh 2 giờ</strong> nội thành Đà Nẵng</span>
+                </li>
+                <li>
+                    <span class="policy-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 1 0 3-6.7"/>
+                            <path d="M3 4v5h5"/>
+                        </svg>
+                    </span>
+                    <span><strong>Đổi trả miễn phí</strong> trong 7 ngày</span>
+                </li>
             </ul>
         </div>
     </div>

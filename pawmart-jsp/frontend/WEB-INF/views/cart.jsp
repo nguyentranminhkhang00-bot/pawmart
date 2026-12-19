@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="vi">
@@ -8,7 +9,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Giỏ hàng — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -20,7 +21,8 @@
     <c:choose>
         <c:when test="${empty lines}">
             <div class="empty-state">
-                <p>🛒 Giỏ hàng đang trống.</p>
+                <span class="icon-tile icon-tile-lg"><ui:icon name="cart"/></span>
+                <p>Giỏ hàng đang trống.</p>
                 <a class="btn btn-primary" href="${ctx}/products">Mua sắm ngay</a>
             </div>
         </c:when>
