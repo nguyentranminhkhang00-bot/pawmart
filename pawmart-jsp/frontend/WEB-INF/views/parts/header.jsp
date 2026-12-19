@@ -33,20 +33,19 @@
             <span class="logo-text">paw<strong>mart</strong></span>
         </a>
 
-        <%-- Ô tìm kiếm có gợi ý tên sản phẩm (datalist) + nút (x) xoá từ khoá.
-             Dữ liệu gợi ý do CommonDataFilter đặt vào biến searchNames. --%>
-        <form class="search" action="${ctx}/products" method="get">
-            <input type="search" name="q" list="search-names" autocomplete="off"
-                   placeholder="Tìm sản phẩm, thương hiệu..."
-                   value="${fn:escapeXml(param.q)}">
-            <button type="button" class="search-clear" id="searchClear" aria-label="Xoá từ khoá" hidden>×</button>
-            <button type="submit">Tìm</button>
-        </form>
-        <datalist id="search-names">
-            <c:forEach var="name" items="${searchNames}">
-                <option value="<c:out value='${name}'/>"></option>
-            </c:forEach>
-        </datalist>
+        <%-- Ô tìm kiếm + gợi ý tự viết (dropdown theo theme).
+             Tên sản phẩm do CommonDataFilter đặt vào searchNames, nhúng dưới dạng
+             JSON (escape \" để an toàn trong data-attribute), JS app.js tự filter. --%>
+        <div class="search-wrap">
+            <form class="search" action="${ctx}/products" method="get">
+                <input type="search" name="q" autocomplete="off"
+                       placeholder="Tìm sản phẩm, thương hiệu..."
+                       value="${fn:escapeXml(param.q)}">
+                <button type="button" class="search-clear" id="searchClear" aria-label="Xoá từ khoá" hidden>×</button>
+                <button type="submit">Tìm</button>
+            </form>
+            <div class="search-suggest" id="searchSuggest" data-names="<c:out value="${searchNamesJson}"/>"></div>
+        </div>
 
         <div class="header-actions">
             <c:choose>
@@ -126,4 +125,4 @@
 </c:if>
 
 <%-- JS dùng chung (xoá từ khoá tìm kiếm, sao chép mã): nạp 1 lần qua header ở mọi trang --%>
-<script src="${ctx}/assets/app.js?v=6" defer></script>
+<script src="${ctx}/assets/app.js?v=7" defer></script>

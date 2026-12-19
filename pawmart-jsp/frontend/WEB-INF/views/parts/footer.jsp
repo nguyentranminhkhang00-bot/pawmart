@@ -32,17 +32,18 @@
         <div>
             <h4>Liên hệ</h4>
             <p class="footer-text">Hotline: 1900 1234<br>
-                Email: hello@pawmart.vn<br>
-                Địa chỉ: 17 Tô Hiến Thành, Quận Hải Châu, TP. Đà Nẵng</p>
-            <a class="footer-zalo" href="https://zalo.me/0901234567" target="_blank" rel="noopener"><ui:icon name="chat" size="16"/> Chat Zalo: 0901 234 567</a>
+                Email: khangntm.25gt@vku.udn.vn || hoangnv.25gt@vku.udn.vn
+                <br>
+                Địa chỉ: 56 Hải Sơn, Quận Hải Châu, TP. Đà Nẵng</p>
+            <a class="footer-zalo" href="https://zalo.me/0905140507" target="_blank" rel="noopener"><ui:icon name="chat" size="16"/> Chat Zalo: 0901 234 567</a>
         </div>
     </div>
 
     <div class="footer-bottom">
-        <div class="container">© 2026 PawMart — Đồ án Java Web (Servlet + JSP + JDBC).</div>
+        <div class="container">© 2026 PawMart — Đồ án Java Web.</div>
     </div>
 </footer>
 
 <%-- Nút chat Zalo nổi ở góc phải dưới mọi trang (số demo — thay bằng số/OA thật khi vận hành).
      Footer được include ở mọi trang nên nút này luôn hiện. --%>
-<a class="zalo-float" href="https://zalo.me/0901234567" target="_blank" rel="noopener" aria-label="Chat Zalo với PawMart">Zalo</a>
+<a class="zalo-float" href="https://zalo.me/0905140507" target="_blank" rel="noopener" aria-label="Chat Zalo với PawMart">Zalo</a>

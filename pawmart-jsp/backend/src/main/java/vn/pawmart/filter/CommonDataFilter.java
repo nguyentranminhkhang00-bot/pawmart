@@ -48,6 +48,7 @@ public class CommonDataFilter implements Filter {
 
         req.setAttribute("categories", categoryDAO.findAll());
         req.setAttribute("searchNames", productDAO.findProductNames());
+        req.setAttribute("searchNamesJson", toJsonArray(productDAO.findProductNames()));
 
         int cartCount = 0;
         Object cart = req.getSession().getAttribute("cart");
@@ -64,5 +65,24 @@ public class CommonDataFilter implements Filter {
     @Override
     public void destroy() {
         // Cleanup
+    }
+
+    /** Dàn List<String> thành mảng JSON (escape " và \ trong mỗi phần tử). */
+    private static String toJsonArray(java.util.List<String> names) {
+        if (names == null) {
+            return "[]";
+        }
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < names.size(); i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append('"');
+            sb.append(names.get(i) == null ? "" : names.get(i)
+                    .replace("\\", "\\\\")
+                    .replace("\"", "\\\""));
+            sb.append('"');
+        }
+        return sb.append(']').toString();
     }
 }

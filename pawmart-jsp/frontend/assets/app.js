@@ -4,19 +4,71 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* ---- 1) Nút xoá (x) trong ô tìm kiếm ---- */
+    /* ---- 1) Nút xoá (x) + dropdown gợi ý trong ô tìm kiếm ---- */
     var searchInput = document.querySelector(".search input[name='q']");
     var clearButton = document.getElementById("searchClear");
-    if (searchInput && clearButton) {
+    var suggestBox = document.getElementById("searchSuggest");
+    if (searchInput) {
         var toggleClear = function () {
-            clearButton.hidden = searchInput.value.trim() === "";
+            if (clearButton) { clearButton.hidden = searchInput.value.trim() === ""; }
         };
         toggleClear();
-        searchInput.addEventListener("input", toggleClear);
-        clearButton.addEventListener("click", function () {
-            searchInput.value = "";
+        searchInput.addEventListener("input", function () {
             toggleClear();
-            searchInput.focus();
+            renderSuggest();
+        });
+        if (clearButton) {
+            clearButton.addEventListener("click", function () {
+                searchInput.value = "";
+                toggleClear();
+                hideSuggest();
+                searchInput.focus();
+            });
+        }
+
+        /* Gợi ý: đọc JSON từ data-names, lọc theo từ khoá đang gõ. */
+        var suggestCache = null;
+        try {
+            suggestCache = JSON.parse(suggestBox.getAttribute("data-names") || "[]");
+        } catch (e) {
+            suggestCache = [];
+        }
+
+        var MAX_SUGGEST = 8;
+        function normalize(s) {
+            return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+        }
+        function renderSuggest() {
+            if (!suggestBox) { return; }
+            var q = searchInput.value.trim();
+            if (q === "" || suggestCache.length === 0) { hideSuggest(); return; }
+            var nq = normalize(q);
+            var matches = suggestCache.filter(function (name) {
+                return normalize(name).indexOf(nq) !== -1;
+            }).slice(0, MAX_SUGGEST);
+            if (matches.length === 0) { hideSuggest(); return; }
+            suggestBox.innerHTML = "";
+            matches.forEach(function (name) {
+                var item = document.createElement("button");
+                item.type = "button";
+                item.className = "search-suggest-item";
+                item.textContent = name;
+                item.addEventListener("click", function () {
+                    searchInput.value = name;
+                    toggleClear();
+                    hideSuggest();
+                    searchInput.form.submit();
+                });
+                suggestBox.appendChild(item);
+            });
+            suggestBox.classList.add("open");
+        }
+        function hideSuggest() {
+            if (suggestBox) { suggestBox.classList.remove("open"); suggestBox.innerHTML = ""; }
+        }
+        document.addEventListener("click", function (e) {
+            var wrap = document.querySelector(".search-wrap");
+            if (wrap && !wrap.contains(e.target)) { hideSuggest(); }
         });
     }
 

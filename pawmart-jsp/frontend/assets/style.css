@@ -211,6 +211,55 @@ h3 {
     color: var(--danger) !important;
 }
 
+/* Dropdown gợi ý tự viết thay cho <datalist> — style theo theme, hiện/ẩn do app.js */
+.search-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-width: 0;
+}
+
+.search-wrap .search {
+    flex: 1;
+}
+
+.search-suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(16, 24, 40, 0.12);
+    overflow: hidden;
+    display: none;
+    z-index: 60;
+}
+
+.search-suggest.open {
+    display: block;
+}
+
+.search-suggest-item {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 14px;
+    color: var(--ink, #1c2434);
+    cursor: pointer;
+}
+
+.search-suggest-item:hover,
+.search-suggest-item:focus {
+    background: #f3f6fb;
+    color: var(--brand, #1d4ed8);
+    outline: none;
+}
+
 .header-actions {
     display: flex;
     align-items: center;
@@ -2263,7 +2312,7 @@ input:focus, select:focus, textarea:focus {
 
     /* Màn hình vừa: đưa ô tìm kiếm xuống hàng riêng để không bị bóp ngắn */
     .header-main { flex-wrap: wrap; gap: 14px; }
-    .search { order: 3; width: 100%; flex-basis: 100%; }
+    .search-wrap { order: 3; width: 100%; flex-basis: 100%; }
     .header-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
 
     /* Thanh quản trị gọn lại để vừa một hàng, tránh nút "Về cửa hàng" rớt dòng lẻ loi */
@@ -2278,7 +2327,7 @@ input:focus, select:focus, textarea:focus {
 
 @media (max-width: 760px) {
     .header-main { flex-wrap: wrap; gap: 14px; }
-    .search { order: 3; width: 100%; flex-basis: 100%; }
+    .search-wrap { order: 3; width: 100%; flex-basis: 100%; }
     .header-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
     /* Chữ trong ô tìm kiếm 16px để iPhone không tự phóng to khi chạm vào ô */
     .search input { font-size: 16px; }
