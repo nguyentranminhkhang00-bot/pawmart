@@ -14,9 +14,15 @@ RUN rm -rf webapps/*
 # Copy file WAR từ stage build vào thư mục ROOT của Tomcat để chạy ở context /
 COPY --from=build /app/target/*.war webapps/ROOT.war
 
-# Port mặc định của Tomcat
+# Thay server.xml gốc của image bằng server.xml tối giản do project quản lý
+# (chỉ 1 connector HTTP port="8080"), để entrypoint thay port một cách an toàn.
+COPY conf/server.xml conf/server.xml
+
+# Script entrypoint: thay port="8080" thành PORT của Render (nếu có), rồi chạy Tomcat.
+COPY docker-entrypoint.sh /usr/local/tomcat/docker-entrypoint.sh
+RUN chmod +x /usr/local/tomcat/docker-entrypoint.sh
+
+# Port mặc định của Tomcat (Render ghi đè qua biến môi trường PORT)
 EXPOSE 8080
 
-# Render cấp port qua biến môi trường PORT. Chỉ thay đúng HTTP connector (port="8080"),
-# giữ nguyên shutdown port 8005 và AJP; nếu chưa có PORT (chạy local) thì fallback 8080.
-ENTRYPOINT ["/bin/sh", "-c", "sed -i 's/port=\"8080\"/port=\"${PORT:8080}\"/' conf/server.xml && exec catalina.sh run"]
+ENTRYPOINT ["/usr/local/tomcat/docker-entrypoint.sh"]

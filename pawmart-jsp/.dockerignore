@@ -1,0 +1,7 @@
+# Không cần build cũ trong build context (sẽ build WAR mới bằng mvn)
+target/
+
+# Không dùng maven wrapper trong Docker (dùng `mvn` của image)
+.mvn/
+mvnw
+mvnw.cmd

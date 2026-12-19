@@ -1,0 +1,6 @@
+# Script shell phải luôn dùng LF (mất tác dụng nếu bị CRLF trên máy build)
+docker-entrypoint.sh text eol=lf
+*.sh text eol=lf
+
+# server.xml: giữ UTF-8, không đổi gì
+conf/server.xml text eol=lf
