@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Đăng nhập — PawMart</title>
-    <link rel="stylesheet" href="${ctx}/assets/style.css?v=8">
+    <link rel="stylesheet" href="${ctx}/assets/style.css?v=20">
     <link rel="icon" href="${ctx}/images/favicon.svg">
 </head>
 <body>
@@ -26,8 +26,10 @@
         <form method="post" action="${ctx}/login" class="stack">
             <input type="hidden" name="next" value="${fn:escapeXml(param.next)}">
             <label>
-                Email
-                <input type="email" name="email" required value="${fn:escapeXml(email)}">
+                Tài khoản
+                <input type="text" name="username" required autocomplete="username"
+                       placeholder="VD: email@example.com"
+                       value="${fn:escapeXml(username)}">
             </label>
             <label>
                 Mật khẩu
@@ -37,7 +39,6 @@
         </form>
 
         <p class="hint center">Chưa có tài khoản? <a href="${ctx}/register">Đăng ký ngay</a></p>
-        <p class="hint center">Tài khoản demo: demo@pawmart.vn / Demo@123</p>
     </div>
 </main>
 
