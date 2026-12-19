@@ -58,4 +58,19 @@ EOF
 echo "[pawmart] server.xml written; connector port line:"
 grep "Connector port" "${TOMCAT_HOME}/conf/server.xml"
 
-exec "${TOMCAT_HOME}/bin/catalina.sh" run
+if ! "${TOMCAT_HOME}/bin/catalina.sh" run; then
+  rc=$?
+  echo "============================================================"
+  echo "[pawmart] DIAGNOSTIC - Tomcat exited with code ${rc}"
+  echo "[pawmart] PORT env = ${HTTP_PORT}"
+  echo "[pawmart] relevant env vars:"
+  env | grep -i -E '^(PORT|JMX|CATALINA|JAVA|TOMCAT|CATALINA_)' | sort || true
+  echo "[pawmart] server.xml currently on disk:"
+  cat "${TOMCAT_HOME}/conf/server.xml"
+  echo "[pawmart] last 80 lines of catalina log files:"
+  { tail -80 "${TOMCAT_HOME}/logs/catalina.log" 2>/dev/null
+    tail -80 "${TOMCAT_HOME}"/logs/catalina.*.log 2>/dev/null
+    tail -80 "${TOMCAT_HOME}/logs/localhost.log" 2>/dev/null; } || true
+  echo "============================================================"
+  exit "${rc}"
+fi
