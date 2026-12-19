@@ -35,7 +35,7 @@
                 Email: khangntm.25gt@vku.udn.vn || hoangnv.25gt@vku.udn.vn
                 <br>
                 Địa chỉ: 56 Hải Sơn, Quận Hải Châu, TP. Đà Nẵng</p>
-            <a class="footer-zalo" href="https://zalo.me/0905140507" target="_blank" rel="noopener"><ui:icon name="chat" size="16"/> Chat Zalo: 0901 234 567</a>
+            <a class="footer-zalo" href="https://zalo.me/0905140507" target="_blank" rel="noopener"><ui:icon name="chat" size="16"/> Chat Zalo: 0905 140 507</a>
         </div>
     </div>
 
@@ -44,6 +44,6 @@
     </div>
 </footer>
 
-<%-- Nút chat Zalo nổi ở góc phải dưới mọi trang (số demo — thay bằng số/OA thật khi vận hành).
+<%-- Nút chat Zalo nổi ở góc phải dưới mọi trang.
      Footer được include ở mọi trang nên nút này luôn hiện. --%>
 <a class="zalo-float" href="https://zalo.me/0905140507" target="_blank" rel="noopener" aria-label="Chat Zalo với PawMart">Zalo</a>
