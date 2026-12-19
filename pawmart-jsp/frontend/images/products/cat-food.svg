@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Thức ăn cho mèo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E2F6F1"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2FC4A8"/>
+      <stop offset="1" stop-color="#0E8C7E"/>
+    </linearGradient>
+    <linearGradient id="can" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F9A85C"/>
+      <stop offset="0.5" stop-color="#FFD09A"/>
+      <stop offset="1" stop-color="#EC8F3E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0E8C7E" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="300" r="230" fill="url(#glow)"/>
+  <circle cx="300" cy="300" r="205" fill="#FFFFFF" opacity="0.55"/>
+  <ellipse cx="300" cy="502" rx="170" ry="24" fill="#0B1633" opacity="0.10"/>
+
+  <g filter="url(#soft)">
+    <!-- Cat food bag -->
+    <path d="M152 168 Q152 146 174 146 H310 Q332 146 332 168 L346 448 Q347 472 323 472 H161 Q137 472 138 448 Z" fill="url(#bag)"/>
+    <path d="M152 168 Q152 146 174 146 H310 Q332 146 332 168 L334 206 H150 Z" fill="#0B1633" opacity="0.12"/>
+    <rect x="180" y="128" width="124" height="26" rx="9" fill="#7FE0CF"/>
+    <rect x="166" y="246" width="152" height="148" rx="20" fill="#FFFFFF" opacity="0.95"/>
+    <!-- Cat face simple -->
+    <g fill="#0E8C7E">
+      <path d="M218 292 L228 268 L242 286 Z"/>
+      <path d="M256 286 L270 268 L280 292 Z"/>
+      <ellipse cx="249" cy="314" rx="34" ry="27"/>
+    </g>
+    <circle cx="238" cy="310" r="5" fill="#FFFFFF"/>
+    <circle cx="260" cy="310" r="5" fill="#FFFFFF"/>
+    <path d="M243 324 Q249 330 255 324" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+    <text x="242" y="366" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#262B40">PAWMART</text>
+    <text x="242" y="386" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#626784">CAT FOOD</text>
+
+    <!-- Wet food can -->
+    <rect x="356" y="384" width="126" height="88" rx="14" fill="url(#can)"/>
+    <ellipse cx="419" cy="384" rx="63" ry="18" fill="#BFD6D2"/>
+    <ellipse cx="419" cy="382" rx="52" ry="13" fill="#E7F1EF"/>
+    <ellipse cx="419" cy="382" rx="14" ry="5" fill="#B9C9C6"/>
+    <rect x="372" y="420" width="94" height="32" rx="8" fill="#FFFFFF" opacity="0.9"/>
+    <text x="419" y="441" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#B05E21">TUNA</text>
+
+    <!-- Fish accent -->
+    <g transform="translate(442 286) rotate(-12)">
+      <path d="M0 0 Q32 -26 64 0 Q32 26 0 0 Z" fill="#2FA9C9"/>
+      <path d="M62 0 L86 -18 Q80 0 86 18 Z" fill="#228DAB"/>
+      <circle cx="18" cy="-4" r="4" fill="#FFFFFF"/>
+    </g>
+  </g>
+  <text x="300" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" fill="#9AA0B8">PAWMART • PET SUPPLIES</text>
+</svg>

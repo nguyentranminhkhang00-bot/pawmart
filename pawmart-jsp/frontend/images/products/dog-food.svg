@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Thức ăn cho chó">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E3ECFF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4C86FF"/>
+      <stop offset="1" stop-color="#0B4FE0"/>
+    </linearGradient>
+    <linearGradient id="bowl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CA4FF"/>
+      <stop offset="1" stop-color="#2E5EDB"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#0B4FE0" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="300" r="230" fill="url(#glow)"/>
+  <circle cx="300" cy="300" r="205" fill="#FFFFFF" opacity="0.55"/>
+  <ellipse cx="300" cy="500" rx="175" ry="24" fill="#0B1633" opacity="0.10"/>
+
+  <g filter="url(#soft)">
+    <!-- Food bag -->
+    <path d="M178 160 Q178 138 200 138 H336 Q358 138 358 160 L372 438 Q373 462 349 462 H187 Q163 462 164 438 Z" fill="url(#bag)"/>
+    <path d="M178 160 Q178 138 200 138 H336 Q358 138 358 160 L360 200 H176 Z" fill="#0B1633" opacity="0.12"/>
+    <rect x="206" y="120" width="124" height="26" rx="9" fill="#79A5FF"/>
+    <rect x="192" y="236" width="152" height="150" rx="20" fill="#FFFFFF" opacity="0.95"/>
+    <!-- Paw icon -->
+    <g fill="#0B4FE0">
+      <ellipse cx="268" cy="305" rx="24" ry="18"/>
+      <circle cx="246" cy="288" r="9"/>
+      <circle cx="259" cy="280" r="9.5"/>
+      <circle cx="277" cy="280" r="9.5"/>
+      <circle cx="290" cy="288" r="9"/>
+    </g>
+    <text x="268" y="350" text-anchor="middle" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#262B40">PAWMART</text>
+    <text x="268" y="372" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="1.5" fill="#626784">DOG FOOD</text>
+    <rect x="194" y="412" width="148" height="10" rx="5" fill="#FFFFFF" opacity="0.32"/>
+    <rect x="208" y="432" width="120" height="8" rx="4" fill="#FFFFFF" opacity="0.2"/>
+
+    <!-- Bowl -->
+    <path d="M326 374 Q326 364 338 364 H470 Q482 364 482 374 L466 470 Q464 486 446 486 H362 Q344 486 342 470 Z" fill="url(#bowl)"/>
+    <ellipse cx="404" cy="368" rx="74" ry="18" fill="#1D3FA8"/>
+    <ellipse cx="404" cy="362" rx="66" ry="15" fill="#F3C46B"/>
+    <!-- Kibble -->
+    <g fill="#D89B3C">
+      <circle cx="370" cy="358" r="9"/><circle cx="392" cy="350" r="10"/><circle cx="416" cy="356" r="9"/>
+      <circle cx="438" cy="350" r="9"/><circle cx="382" cy="370" r="8"/><circle cx="428" cy="368" r="8"/>
+    </g>
+    <g fill="#E8B257">
+      <circle cx="381" cy="347" r="7"/><circle cx="405" cy="364" r="8"/><circle cx="426" cy="346" r="7"/>
+    </g>
+    <rect x="352" y="426" width="104" height="12" rx="6" fill="#FFFFFF" opacity="0.28"/>
+
+    <!-- Loose kibble -->
+    <circle cx="146" cy="474" r="10" fill="#D89B3C"/>
+    <circle cx="168" cy="486" r="7" fill="#E8B257"/>
+    <circle cx="498" cy="472" r="9" fill="#D89B3C"/>
+    <circle cx="516" cy="486" r="6" fill="#E8B257"/>
+  </g>
+  <text x="300" y="558" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" letter-spacing="3" fill="#9AA0B8">PAWMART • PET SUPPLIES</text>
+</svg>
