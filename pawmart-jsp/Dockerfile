@@ -17,5 +17,6 @@ COPY --from=build /app/target/*.war webapps/ROOT.war
 # Port mặc định của Tomcat
 EXPOSE 8080
 
-# Render cấp port qua biến môi trường $PORT nên thay port 8080 của Tomcat bằng $PORT khi khởi động
-ENTRYPOINT ["/bin/sh", "-c", "sed -i \"s/8080/${PORT}/g\" conf/server.xml && exec catalina.sh run"]
+# Render cấp port qua biến môi trường PORT. Chỉ thay đúng HTTP connector (port="8080"),
+# giữ nguyên shutdown port 8005 và AJP; nếu chưa có PORT (chạy local) thì fallback 8080.
+ENTRYPOINT ["/bin/sh", "-c", "sed -i 's/port=\"8080\"/port=\"${PORT:-8080}\"/' conf/server.xml && exec catalina.sh run"]
